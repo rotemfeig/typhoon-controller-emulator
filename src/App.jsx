@@ -8,7 +8,7 @@ import './App.css';
 const LAYOUT_KEY = 'typhoon-layout-v2';
 const LAYOUT_DEFAULTS = {
   left:  { x: 11.1, y: 142.46527009609375, scale: 1 },
-  right: { x: 7.1, y: 142.46180725097656, scale: 1 },
+  right: { x: 7.1, y: 142.46180725097656, scale: 0.8499999999999999 },
 };
 
 const CTRL_SNAP_PX = 12;
