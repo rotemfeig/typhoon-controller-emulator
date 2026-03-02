@@ -1,0 +1,67 @@
+import './StatusPanel.css';
+
+const ALL_BUTTONS = [
+  { name: 'push', label: 'PUSH', color: '#8888aa' },
+  { name: 'dpad-up', label: '▲', color: '#ddaa44' },
+  { name: 'dpad-down', label: '▼', color: '#ddaa44' },
+  { name: 'dpad-left', label: '◄', color: '#ddaa44' },
+  { name: 'dpad-right', label: '►', color: '#ddaa44' },
+  { name: 'action', label: 'ACTION', color: '#ff4444' },
+  { name: 'l-trigger', label: 'L TRIG', color: '#aaaacc' },
+  { name: 'r-middle', label: 'R MID', color: '#8888aa' },
+  { name: 'r-trigger', label: 'R TRIG', color: '#aaaacc' },
+];
+
+export default function StatusPanel({ activeButtons, log }) {
+  return (
+    <div className="status-panel">
+      <div className="status-section">
+        <h3 className="status-heading">Button State</h3>
+        <div className="indicator-grid">
+          {ALL_BUTTONS.map((btn) => {
+            const isOn = activeButtons.has(btn.name);
+            return (
+              <div key={btn.name} className={`indicator ${isOn ? 'on' : ''}`}>
+                <span
+                  className="indicator-led"
+                  style={{
+                    '--led-color': btn.color,
+                    background: isOn ? btn.color : 'rgba(255,255,255,0.06)',
+                    boxShadow: isOn ? `0 0 10px ${btn.color}88, 0 0 20px ${btn.color}44` : 'none',
+                  }}
+                />
+                <span className="indicator-label">{btn.label}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="status-section">
+        <h3 className="status-heading">Event Log</h3>
+        <div className="log-container">
+          {log.length === 0 && (
+            <p className="log-empty">Press any button to see events...</p>
+          )}
+          {log.map((entry) => (
+            <div key={entry.id} className={`log-entry log-${entry.action}`}>
+              <span className="log-time">
+                {new Date(entry.id).toLocaleTimeString('en-US', {
+                  hour12: false,
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit',
+                  fractionalSecondDigits: 3,
+                })}
+              </span>
+              <span className={`log-badge ${entry.action}`}>
+                {entry.action === 'press' ? '↓' : '↑'}
+              </span>
+              <span className="log-button">{entry.button}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

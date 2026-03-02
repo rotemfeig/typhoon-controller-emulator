@@ -1,0 +1,289 @@
+/* ════════════════════════════════════════════
+   RIGHT CONTROLLER LAYOUT
+   ════════════════════════════════════════════ */
+
+.lctrl-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.lctrl-container {
+  position: relative;
+  display: inline-block;
+  max-width: 260px;
+  width: 100%;
+  overflow: visible;
+}
+
+.lctrl-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.35));
+}
+
+.lctrl-placeholder {
+  width: 100%;
+  aspect-ratio: 653 / 929;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border: 2px dashed rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  color: rgba(255, 255, 255, 0.15);
+}
+
+.lctrl-placeholder-icon {
+  width: 48px;
+  height: auto;
+}
+
+.lctrl-placeholder-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6rem;
+  text-align: center;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.2);
+  letter-spacing: 0.02em;
+}
+
+/* ════════════════════════════════════════════
+   BUTTON ZONES
+   ════════════════════════════════════════════ */
+
+.lctrl-zone {
+  position: absolute;
+  aspect-ratio: 1;
+  z-index: 2;
+}
+
+.lctrl-zone-middle {
+  border-radius: 50%;
+}
+
+.lctrl-zone-trigger {
+  aspect-ratio: unset;
+  border-radius: 10px;
+  z-index: 10;
+}
+
+/* ════════════════════════════════════════════
+   CONFIG MODE
+   ════════════════════════════════════════════ */
+
+.lctrl-zone.configuring {
+  border: 2px dashed rgba(100, 180, 255, 0.6);
+  background: rgba(100, 180, 255, 0.08);
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.lctrl-zone.configuring:hover {
+  border-color: rgba(100, 180, 255, 0.9);
+  background: rgba(100, 180, 255, 0.14);
+}
+
+.lctrl-zone.configuring:active {
+  cursor: grabbing;
+  border-color: rgba(160, 210, 255, 1);
+  background: rgba(100, 180, 255, 0.2);
+}
+
+.lctrl-zone-label {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(0.4rem, 0.9vw, 0.6rem);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: rgba(130, 190, 255, 0.9);
+  text-shadow: 0 0 8px rgba(100, 160, 255, 0.4);
+  pointer-events: none;
+}
+
+.lctrl-config-overlay {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(10, 10, 30, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(100, 180, 255, 0.2);
+  border-radius: 8px;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+
+.lctrl-config-hint {
+  font-size: 0.55rem;
+  color: rgba(160, 200, 255, 0.7);
+  letter-spacing: 0.02em;
+}
+
+.lctrl-config-reset {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 120, 80, 0.4);
+  background: rgba(255, 80, 50, 0.1);
+  color: rgba(255, 150, 120, 0.8);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.lctrl-config-reset:hover {
+  background: rgba(255, 80, 50, 0.2);
+  border-color: rgba(255, 120, 80, 0.7);
+  color: rgba(255, 180, 160, 1);
+}
+
+/* ════════════════════════════════════════════
+   INTERACTIVE BUTTONS
+   ════════════════════════════════════════════ */
+
+.lctrl-btn {
+  position: absolute;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.06s ease,
+              box-shadow 0.12s ease,
+              background 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lctrl-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* ── Middle Button ── */
+
+.lctrl-btn-middle {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%,
+    rgba(130, 130, 150, 0.45) 0%,
+    rgba(80, 80, 100, 0.35) 60%,
+    rgba(55, 55, 70, 0.4) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.12),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.15),
+    0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.lctrl-btn-middle:hover {
+  background: radial-gradient(circle at 38% 36%,
+    rgba(150, 150, 175, 0.55) 0%,
+    rgba(100, 100, 125, 0.45) 60%,
+    rgba(70, 70, 90, 0.5) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.15),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.15),
+    0 2px 12px rgba(0, 0, 0, 0.3),
+    0 0 16px rgba(150, 150, 200, 0.1);
+}
+
+.lctrl-btn-middle.active {
+  transform: scale(0.91);
+  background: radial-gradient(circle at 38% 36%,
+    rgba(100, 100, 120, 0.5) 0%,
+    rgba(60, 60, 80, 0.45) 60%,
+    rgba(40, 40, 55, 0.5) 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.35),
+    0 0 18px rgba(150, 150, 220, 0.2);
+}
+
+/* ── Trigger ── */
+
+.lctrl-btn-trigger {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg,
+    #8a8a96 0%, #a0a0ac 30%, #8a8a96 70%, #7a7a86 100%);
+  box-shadow:
+    0 -2px 8px rgba(0, 0, 0, 0.2),
+    0 2px 4px rgba(0, 0, 0, 0.2),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.lctrl-trigger-label {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(0.38rem, 0.7vw, 0.5rem);
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: rgba(40, 40, 55, 0.5);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: color 0.1s;
+}
+
+.lctrl-btn-trigger:hover {
+  background: linear-gradient(180deg,
+    #9494a0 0%, #aaabb6 30%, #9494a0 70%, #8888a0 100%);
+  box-shadow:
+    0 -2px 10px rgba(0, 0, 0, 0.25),
+    0 2px 6px rgba(0, 0, 0, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    0 0 12px rgba(160, 170, 255, 0.06);
+}
+
+.lctrl-btn-trigger:hover .lctrl-trigger-label {
+  color: rgba(30, 30, 50, 0.65);
+}
+
+.lctrl-btn-trigger.active {
+  transform: scaleY(0.85);
+  background: linear-gradient(180deg,
+    #76768a 0%, #8a8a9a 30%, #76768a 70%, #6a6a7a 100%);
+  box-shadow:
+    0 0 3px rgba(0, 0, 0, 0.3),
+    inset 0 2px 6px rgba(0, 0, 0, 0.2),
+    0 0 16px rgba(150, 160, 255, 0.1);
+}
+
+.lctrl-btn-trigger.active .lctrl-trigger-label {
+  color: rgba(200, 210, 255, 0.8);
+  text-shadow: 0 0 6px rgba(160, 180, 255, 0.25);
+}
+
+/* ════════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════════ */
+
+@media (max-width: 480px) {
+  .lctrl-container {
+    max-width: 98vw;
+  }
+
+  .lctrl-config-overlay {
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px 8px;
+  }
+}
