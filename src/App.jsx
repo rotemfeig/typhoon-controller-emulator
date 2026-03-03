@@ -1,24 +1,46 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
+import PopController from './components/PopController';
 import Controller from './components/Controller';
 import LeftController from './components/LeftController';
 import StatusPanel from './components/StatusPanel';
 import SettingsPanel, { useKeybindListener } from './components/SettingsPanel';
 import './App.css';
 
-const LAYOUT_KEY = 'typhoon-layout-v2';
-const LAYOUT_DEFAULTS = {
-  left:  { x: 11.1, y: 142.46527009609375, scale: 1 },
-  right: { x: 7.1, y: 142.46180725097656, scale: 0.8499999999999999 },
-};
+const LAYOUT_KEY = 'typhoon-layout-v3';
+const VISIBILITY_KEY = 'typhoon-ctrl-visibility-v1';
+const VISIBILITY_DEFAULTS = { pop: true, left: true, right: true };
+
+function loadVisibility() {
+  try {
+    const saved = localStorage.getItem(VISIBILITY_KEY);
+    if (saved) return { ...VISIBILITY_DEFAULTS, ...JSON.parse(saved) };
+  } catch { /* ignore */ }
+  return { ...VISIBILITY_DEFAULTS };
+}
+
+function getLayoutDefaults() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  return {
+    pop:   { x: vw * -0.129, y: vh * 0.051, scale: 0.73 },
+    left:  { x: vw * 0.006, y: vh * 0.132, scale: 1 },
+    right: { x: vw * 0.004, y: vh * 0.132, scale: 0.85 },
+  };
+}
 
 const CTRL_SNAP_PX = 12;
+
+function getClientPos(e) {
+  if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  return { x: e.clientX, y: e.clientY };
+}
 
 function sanitize(v, fallback) {
   return Number.isFinite(v) ? v : fallback;
 }
 
 function sanitizeLayout(l) {
-  const d = LAYOUT_DEFAULTS;
+  const d = getLayoutDefaults();
   const out = {};
   for (const k of Object.keys(d)) {
     out[k] = {
@@ -35,18 +57,16 @@ function loadLayout() {
     const saved = localStorage.getItem(LAYOUT_KEY);
     if (saved) return sanitizeLayout(JSON.parse(saved));
   } catch { /* ignore */ }
-  return structuredClone(LAYOUT_DEFAULTS);
+  return getLayoutDefaults();
 }
 
 function calcCtrlSnaps(dragKey, nextLayout, frameRefs, prevLayout) {
-  const otherKey = dragKey === 'left' ? 'right' : 'left';
+  const allKeys = Object.keys(nextLayout);
+  const otherKeys = allKeys.filter((k) => k !== dragKey);
   const dragEl = frameRefs[dragKey]?.current;
-  const otherEl = frameRefs[otherKey]?.current;
-  if (!dragEl || !otherEl) return { x: nextLayout[dragKey].x, y: nextLayout[dragKey].y, guides: [] };
+  if (!dragEl) return { x: nextLayout[dragKey].x, y: nextLayout[dragKey].y, guides: [] };
 
   const dRect = dragEl.getBoundingClientRect();
-  const oRect = otherEl.getBoundingClientRect();
-
   const dx = nextLayout[dragKey].x - prevLayout[dragKey].x;
   const dy = nextLayout[dragKey].y - prevLayout[dragKey].y;
   const d = {
@@ -54,12 +74,8 @@ function calcCtrlSnaps(dragKey, nextLayout, frameRefs, prevLayout) {
     right: dRect.right + dx, bottom: dRect.bottom + dy,
     width: dRect.width, height: dRect.height,
   };
-  const o = oRect;
-
   const dCx = d.left + d.width / 2;
   const dCy = d.top + d.height / 2;
-  const oCx = o.left + o.width / 2;
-  const oCy = o.top + o.height / 2;
 
   let bestX = null;
   let bestY = null;
@@ -73,22 +89,27 @@ function calcCtrlSnaps(dragKey, nextLayout, frameRefs, prevLayout) {
       bestY = { dist, guide };
   };
 
-  // Center-to-center
-  tryX(dCx - oCx, { type: 'vertical', px: oCx });
-  tryY(dCy - oCy, { type: 'horizontal', px: oCy });
+  for (const otherKey of otherKeys) {
+    const otherEl = frameRefs[otherKey]?.current;
+    if (!otherEl) continue;
+    const o = otherEl.getBoundingClientRect();
+    const oCx = o.left + o.width / 2;
+    const oCy = o.top + o.height / 2;
 
-  // Edge alignment
-  tryY(d.top - o.top, { type: 'horizontal', px: o.top });
-  tryY(d.bottom - o.bottom, { type: 'horizontal', px: o.bottom });
-  tryY(d.top - o.bottom, { type: 'horizontal', px: o.bottom });
-  tryY(d.bottom - o.top, { type: 'horizontal', px: o.top });
+    tryX(dCx - oCx, { type: 'vertical', px: oCx });
+    tryY(dCy - oCy, { type: 'horizontal', px: oCy });
 
-  tryX(d.left - o.left, { type: 'vertical', px: o.left });
-  tryX(d.right - o.right, { type: 'vertical', px: o.right });
-  tryX(d.left - o.right, { type: 'vertical', px: o.right });
-  tryX(d.right - o.left, { type: 'vertical', px: o.left });
+    tryY(d.top - o.top, { type: 'horizontal', px: o.top });
+    tryY(d.bottom - o.bottom, { type: 'horizontal', px: o.bottom });
+    tryY(d.top - o.bottom, { type: 'horizontal', px: o.bottom });
+    tryY(d.bottom - o.top, { type: 'horizontal', px: o.top });
 
-  // Snap to viewport center
+    tryX(d.left - o.left, { type: 'vertical', px: o.left });
+    tryX(d.right - o.right, { type: 'vertical', px: o.right });
+    tryX(d.left - o.right, { type: 'vertical', px: o.right });
+    tryX(d.right - o.left, { type: 'vertical', px: o.left });
+  }
+
   const vpCx = window.innerWidth / 2;
   const vpCy = window.innerHeight / 2;
   tryX(dCx - vpCx, { type: 'vertical', px: vpCx });
@@ -110,16 +131,38 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [layout, setLayout] = useState(loadLayout);
   const [ctrlGuides, setCtrlGuides] = useState([]);
+  const [visibility, setVisibility] = useState(loadVisibility);
   const dragging = useRef(null);
+  const layoutSnapshot = useRef(null);
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
+  const popFrameRef = useRef(null);
   const leftFrameRef = useRef(null);
   const rightFrameRef = useRef(null);
-  const frameRefs = useRef({ left: leftFrameRef, right: rightFrameRef });
+  const frameRefs = useRef({ pop: popFrameRef, left: leftFrameRef, right: rightFrameRef });
 
   useEffect(() => {
     localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
   }, [layout]);
+
+  useEffect(() => {
+    localStorage.setItem(VISIBILITY_KEY, JSON.stringify(visibility));
+  }, [visibility]);
+
+  const toggleControllerVisibility = useCallback((key) => {
+    setVisibility((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
+
+  const dispatchKey = useCallback((type, key) => {
+    const evt = new KeyboardEvent(type, {
+      key,
+      code: key.length === 1 ? `Key${key.toUpperCase()}` : key,
+      bubbles: true,
+      cancelable: true,
+    });
+    evt._synthetic = true;
+    window.dispatchEvent(evt);
+  }, []);
 
   const handleButtonDown = useCallback((buttonName) => {
     setActiveButtons((prev) => new Set(prev).add(buttonName));
@@ -127,7 +170,9 @@ export default function App() {
       { id: Date.now(), action: 'press', button: buttonName },
       ...prev.slice(0, 49),
     ]);
-  }, []);
+    const bind = keybindRef.current?.[buttonName];
+    if (bind?.key) dispatchKey('keydown', bind.key);
+  }, [dispatchKey]);
 
   const handleButtonUp = useCallback((buttonName) => {
     setActiveButtons((prev) => {
@@ -139,14 +184,11 @@ export default function App() {
       { id: Date.now(), action: 'release', button: buttonName },
       ...prev.slice(0, 49),
     ]);
-  }, []);
+    const bind = keybindRef.current?.[buttonName];
+    if (bind?.key) dispatchKey('keyup', bind.key);
+  }, [dispatchKey]);
 
-  useKeybindListener(handleButtonDown, handleButtonUp);
-
-  const getClientPos = (e) => {
-    if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    return { x: e.clientX, y: e.clientY };
-  };
+  const { updateBinds, bindsRef: keybindRef } = useKeybindListener(handleButtonDown, handleButtonUp);
 
   const handleCtrlDragStart = useCallback((key, e) => {
     if (!configMode) return;
@@ -205,8 +247,29 @@ export default function App() {
     }));
   }, [configMode]);
 
+  const enterConfigMode = useCallback(() => {
+    layoutSnapshot.current = structuredClone(layout);
+    setConfigMode(true);
+    setSettingsOpen(false);
+  }, [layout]);
+
+  const applyConfig = useCallback(() => {
+    layoutSnapshot.current = null;
+    setConfigMode(false);
+    setCtrlGuides([]);
+  }, []);
+
+  const cancelConfig = useCallback(() => {
+    if (layoutSnapshot.current) {
+      setLayout(layoutSnapshot.current);
+      layoutSnapshot.current = null;
+    }
+    setConfigMode(false);
+    setCtrlGuides([]);
+  }, []);
+
   const resetLayout = useCallback(() => {
-    setLayout(structuredClone(LAYOUT_DEFAULTS));
+    setLayout(getLayoutDefaults());
     setCtrlGuides([]);
   }, []);
 
@@ -237,8 +300,11 @@ export default function App() {
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         configMode={configMode}
-        onToggleConfig={() => setConfigMode((v) => !v)}
+        onEnterConfig={enterConfigMode}
         onResetLayout={resetLayout}
+        visibility={visibility}
+        onToggleVisibility={toggleControllerVisibility}
+        onKeybindsChange={updateBinds}
       />
 
       {ctrlGuides.map((g, i) => (
@@ -251,62 +317,106 @@ export default function App() {
 
       <main className="app-main">
         <div className="controllers-row">
-          <div
-            ref={leftFrameRef}
-            className={`ctrl-frame ${configMode ? 'configuring' : ''}`}
-            style={{
-              transform: `translate(${layout.left.x}px, ${layout.left.y}px) scale(${layout.left.scale})`,
-            }}
-            onMouseDown={(e) => {
-              if (e.target.closest('.btn-zone, .ctrl-btn')) return;
-              handleCtrlDragStart('left', e);
-            }}
-            onTouchStart={(e) => {
-              if (e.target.closest('.btn-zone, .ctrl-btn')) return;
-              handleCtrlDragStart('left', e);
-            }}
-            onWheel={(e) => {
-              if (e.target.closest('.btn-zone')) return;
-              handleCtrlWheel('left', e);
-            }}
-          >
-            <Controller
-              activeButtons={activeButtons}
-              onButtonDown={handleButtonDown}
-              onButtonUp={handleButtonUp}
-              configMode={configMode}
-            />
-          </div>
+          {visibility.pop && (
+            <div
+              ref={popFrameRef}
+              className={`ctrl-frame ${configMode ? 'configuring' : ''}`}
+              style={{
+                transform: `translate(${layout.pop.x}px, ${layout.pop.y}px) scale(${layout.pop.scale})`,
+              }}
+              onMouseDown={(e) => {
+                if (e.target.closest('.pctrl-zone, .pctrl-btn')) return;
+                handleCtrlDragStart('pop', e);
+              }}
+              onTouchStart={(e) => {
+                if (e.target.closest('.pctrl-zone, .pctrl-btn')) return;
+                handleCtrlDragStart('pop', e);
+              }}
+              onWheel={(e) => {
+                if (e.target.closest('.pctrl-zone')) return;
+                handleCtrlWheel('pop', e);
+              }}
+            >
+              <PopController
+                activeButtons={activeButtons}
+                onButtonDown={handleButtonDown}
+                onButtonUp={handleButtonUp}
+                configMode={configMode}
+              />
+            </div>
+          )}
 
-          <div
-            ref={rightFrameRef}
-            className={`ctrl-frame ${configMode ? 'configuring' : ''}`}
-            style={{
-              transform: `translate(${layout.right.x}px, ${layout.right.y}px) scale(${layout.right.scale})`,
-            }}
-            onMouseDown={(e) => {
-              if (e.target.closest('.lctrl-zone, .lctrl-btn')) return;
-              handleCtrlDragStart('right', e);
-            }}
-            onTouchStart={(e) => {
-              if (e.target.closest('.lctrl-zone, .lctrl-btn')) return;
-              handleCtrlDragStart('right', e);
-            }}
-            onWheel={(e) => {
-              if (e.target.closest('.lctrl-zone')) return;
-              handleCtrlWheel('right', e);
-            }}
-          >
-            <LeftController
-              activeButtons={activeButtons}
-              onButtonDown={handleButtonDown}
-              onButtonUp={handleButtonUp}
-              configMode={configMode}
-            />
-          </div>
+          {visibility.left && (
+            <div
+              ref={leftFrameRef}
+              className={`ctrl-frame ${configMode ? 'configuring' : ''}`}
+              style={{
+                transform: `translate(${layout.left.x}px, ${layout.left.y}px) scale(${layout.left.scale})`,
+              }}
+              onMouseDown={(e) => {
+                if (e.target.closest('.btn-zone, .ctrl-btn')) return;
+                handleCtrlDragStart('left', e);
+              }}
+              onTouchStart={(e) => {
+                if (e.target.closest('.btn-zone, .ctrl-btn')) return;
+                handleCtrlDragStart('left', e);
+              }}
+              onWheel={(e) => {
+                if (e.target.closest('.btn-zone')) return;
+                handleCtrlWheel('left', e);
+              }}
+            >
+              <Controller
+                activeButtons={activeButtons}
+                onButtonDown={handleButtonDown}
+                onButtonUp={handleButtonUp}
+                configMode={configMode}
+              />
+            </div>
+          )}
+
+          {visibility.right && (
+            <div
+              ref={rightFrameRef}
+              className={`ctrl-frame ${configMode ? 'configuring' : ''}`}
+              style={{
+                transform: `translate(${layout.right.x}px, ${layout.right.y}px) scale(${layout.right.scale})`,
+              }}
+              onMouseDown={(e) => {
+                if (e.target.closest('.lctrl-zone, .lctrl-btn')) return;
+                handleCtrlDragStart('right', e);
+              }}
+              onTouchStart={(e) => {
+                if (e.target.closest('.lctrl-zone, .lctrl-btn')) return;
+                handleCtrlDragStart('right', e);
+              }}
+              onWheel={(e) => {
+                if (e.target.closest('.lctrl-zone')) return;
+                handleCtrlWheel('right', e);
+              }}
+            >
+              <LeftController
+                activeButtons={activeButtons}
+                onButtonDown={handleButtonDown}
+                onButtonUp={handleButtonUp}
+                configMode={configMode}
+              />
+            </div>
+          )}
         </div>
         <StatusPanel activeButtons={activeButtons} log={log} />
       </main>
+
+      {configMode && (
+        <div className="config-bar">
+          <button className="config-bar-cancel" onClick={cancelConfig}>
+            Cancel
+          </button>
+          <button className="config-bar-apply" onClick={applyConfig}>
+            Apply Changes
+          </button>
+        </div>
+      )}
     </div>
   );
 }

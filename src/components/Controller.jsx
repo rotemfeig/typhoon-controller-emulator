@@ -87,10 +87,6 @@ export default function Controller({ activeButtons, onButtonDown, onButtonUp, co
     saveConfig(positions);
   }, [positions]);
 
-  const resetPositions = useCallback(() => {
-    setPositions(structuredClone(DEFAULTS));
-  }, []);
-
   const getClientPos = (e) => {
     if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
     return { x: e.clientX, y: e.clientY };

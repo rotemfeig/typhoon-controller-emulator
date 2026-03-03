@@ -1,15 +1,16 @@
 import './StatusPanel.css';
 
 const ALL_BUTTONS = [
-  { name: 'push', label: 'PUSH', color: '#8888aa' },
+  { name: 'p-action', label: 'P ACT', color: '#ff4444' },
+  { name: 'l-trigger', label: 'L TRIG', color: '#aaaacc' },
+  { name: 'push', label: 'L PUSH', color: '#8888aa' },
   { name: 'dpad-up', label: '▲', color: '#ddaa44' },
   { name: 'dpad-down', label: '▼', color: '#ddaa44' },
   { name: 'dpad-left', label: '◄', color: '#ddaa44' },
   { name: 'dpad-right', label: '►', color: '#ddaa44' },
-  { name: 'action', label: 'ACTION', color: '#ff4444' },
-  { name: 'l-trigger', label: 'L TRIG', color: '#aaaacc' },
-  { name: 'r-middle', label: 'R MID', color: '#8888aa' },
+  { name: 'action', label: 'L ACT', color: '#ff4444' },
   { name: 'r-trigger', label: 'R TRIG', color: '#aaaacc' },
+  { name: 'r-middle', label: 'R MID', color: '#8888aa' },
 ];
 
 export default function StatusPanel({ activeButtons, log }) {

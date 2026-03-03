@@ -4,15 +4,16 @@ import './SettingsPanel.css';
 const KEYBINDS_KEY = 'typhoon-keybinds-v2';
 
 const ALL_BUTTONS = [
-  { name: 'push', label: 'Push' },
+  { name: 'l-trigger', label: 'Left Trigger' },
+  { name: 'push', label: 'Left Push' },
   { name: 'dpad-up', label: 'D-Pad Up' },
   { name: 'dpad-down', label: 'D-Pad Down' },
   { name: 'dpad-left', label: 'D-Pad Left' },
   { name: 'dpad-right', label: 'D-Pad Right' },
-  { name: 'action', label: 'Action' },
-  { name: 'l-trigger', label: 'Left Trigger' },
-  { name: 'r-middle', label: 'Right Middle' },
+  { name: 'action', label: 'Left Action' },
   { name: 'r-trigger', label: 'Right Trigger' },
+  { name: 'r-middle', label: 'Right Middle' },
+  { name: 'p-action', label: 'Pop Action' },
 ];
 
 function loadKeybinds() {
@@ -62,6 +63,7 @@ export function useKeybindListener(onButtonDown, onButtonUp) {
     };
 
     const onKeyDown = (e) => {
+      if (e._synthetic) return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       const match = lookup(e.key.toLowerCase());
       if (!match) return;
@@ -76,6 +78,7 @@ export function useKeybindListener(onButtonDown, onButtonUp) {
     };
 
     const onKeyUp = (e) => {
+      if (e._synthetic) return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       const match = lookup(e.key.toLowerCase());
       if (!match || !pressedRef.current.has(match.btn)) return;
@@ -97,25 +100,33 @@ export function useKeybindListener(onButtonDown, onButtonUp) {
     };
   }, [onButtonDown, onButtonUp]);
 
-  return updateBinds;
+  return { updateBinds, bindsRef };
 }
+
+const CONTROLLERS = [
+  { key: 'pop', label: 'Pop Controller' },
+  { key: 'left', label: 'Left Controller' },
+  { key: 'right', label: 'Right Controller' },
+];
 
 export default function SettingsPanel({
   isOpen,
   onClose,
   configMode,
-  onToggleConfig,
+  onEnterConfig,
   onResetLayout,
+  visibility,
+  onToggleVisibility,
+  onKeybindsChange,
 }) {
   const [tab, setTab] = useState('configure');
   const [keybinds, setKeybinds] = useState(loadKeybinds);
   const [listening, setListening] = useState(null);
-  const onUpdateBindsRef = useRef(null);
 
   useEffect(() => {
     saveKeybinds(keybinds);
-    if (onUpdateBindsRef.current) onUpdateBindsRef.current(keybinds);
-  }, [keybinds]);
+    if (onKeybindsChange) onKeybindsChange(keybinds);
+  }, [keybinds, onKeybindsChange]);
 
   const handleKeyCapture = useCallback((e) => {
     e.preventDefault();
@@ -173,25 +184,42 @@ export default function SettingsPanel({
                 Toggle layout configuration mode to drag and resize buttons and controllers.
               </p>
               <div className="settings-row">
-                <span className="settings-label">Configuration Mode</span>
+                <span className="settings-label">Edit Layout</span>
                 <button
-                  className={`settings-toggle-btn ${configMode ? 'active' : ''}`}
-                  onClick={onToggleConfig}
+                  className="settings-toggle-btn"
+                  onClick={onEnterConfig}
                 >
-                  {configMode ? 'ON' : 'OFF'}
+                  Configure
                 </button>
               </div>
-              {configMode && (
-                <div className="settings-hint-box">
-                  <p>Buttons: drag to move, scroll to resize</p>
-                  <p>Controllers: drag border to move, scroll border to scale</p>
-                </div>
-              )}
               <div className="settings-row">
                 <span className="settings-label">Reset Layout</span>
                 <button className="settings-reset-btn" onClick={onResetLayout}>
                   Reset to Default
                 </button>
+              </div>
+
+              <div className="settings-section-divider" />
+              <h3 className="settings-section-title">Visible Controllers</h3>
+              <p className="settings-desc settings-desc-small">
+                Choose which controllers are displayed on screen.
+              </p>
+              <div className="ctrl-visibility-list">
+                {CONTROLLERS.map((ctrl) => {
+                  const isOn = visibility?.[ctrl.key] !== false;
+                  return (
+                    <div key={ctrl.key} className="ctrl-visibility-row">
+                      <span className="ctrl-visibility-label">{ctrl.label}</span>
+                      <button
+                        className={`ctrl-visibility-switch ${isOn ? 'on' : ''}`}
+                        onClick={() => onToggleVisibility(ctrl.key)}
+                        aria-label={`Toggle ${ctrl.label}`}
+                      >
+                        <span className="ctrl-visibility-knob" />
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
