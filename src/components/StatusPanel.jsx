@@ -43,23 +43,27 @@ export default function StatusPanel({ activeButtons, log }) {
           {log.length === 0 && (
             <p className="log-empty">Press any button to see events...</p>
           )}
-          {log.map((entry) => (
-            <div key={entry.id} className={`log-entry log-${entry.action}`}>
-              <span className="log-time">
-                {new Date(entry.id).toLocaleTimeString('en-US', {
-                  hour12: false,
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  second: '2-digit',
-                  fractionalSecondDigits: 3,
-                })}
-              </span>
-              <span className={`log-badge ${entry.action}`}>
-                {entry.action === 'press' ? '↓' : '↑'}
-              </span>
-              <span className="log-button">{entry.button}</span>
-            </div>
-          ))}
+          {log.map((entry) => {
+            const btnInfo = ALL_BUTTONS.find((b) => b.name === entry.button);
+            const displayName = btnInfo ? btnInfo.label : entry.button;
+            return (
+              <div key={entry.id} className={`log-entry log-${entry.action}`}>
+                <span className="log-time">
+                  {new Date(entry.id).toLocaleTimeString('en-US', {
+                    hour12: false,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    fractionalSecondDigits: 3,
+                  })}
+                </span>
+                <span className={`log-badge ${entry.action}`}>
+                  {entry.action === 'press' ? '↓' : '↑'}
+                </span>
+                <span className="log-button">{displayName}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

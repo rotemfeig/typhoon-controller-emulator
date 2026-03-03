@@ -8,7 +8,7 @@ const STORAGE_KEY = 'typhoon-right-config-v3';
 
 const DEFAULTS = {
   middle:  { top: 2.1154485224279035, left: 32.769230769230774, size: 35 },
-  trigger: { top: -6.352220501028804, left: 25, width: 50, height: 71 },
+  trigger: { top: -6.352220501028804, left: 25, width: 50, height: 7 },
 };
 
 function loadConfig() {
