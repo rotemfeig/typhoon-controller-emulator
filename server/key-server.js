@@ -62,7 +62,7 @@ wss.on('listening', () => {
   console.log(`[key-server] listening on ws://localhost:${PORT}`);
 });
 
-const REPEAT_INTERVAL_MS = 50;
+const REPEAT_INTERVAL_MS = 16;
 
 wss.on('connection', (ws) => {
   console.log('[key-server] client connected');
@@ -79,9 +79,7 @@ wss.on('connection', (ws) => {
   }
 
   function stopAllRepeats() {
-    for (const [key, id] of repeatingKeys) {
-      clearInterval(id);
-    }
+    for (const [, id] of repeatingKeys) clearInterval(id);
     repeatingKeys.clear();
   }
 
@@ -118,9 +116,7 @@ wss.on('connection', (ws) => {
           try {
             await keyboard.pressKey(nutKey);
             await keyboard.releaseKey(nutKey);
-          } catch (err) {
-            console.error('[key-server] repeat tap error:', err.message);
-          }
+          } catch { /* ignore */ }
         };
         tap();
         repeatingKeys.set(msg.key, setInterval(tap, REPEAT_INTERVAL_MS));

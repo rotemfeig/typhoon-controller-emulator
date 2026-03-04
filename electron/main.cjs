@@ -156,6 +156,12 @@ function createWindow() {
     win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
   }
 
+  win.webContents.on('before-input-event', (_e, input) => {
+    if (input.key === 'F12' && input.type === 'keyDown') {
+      win.webContents.toggleDevTools();
+    }
+  });
+
   win.webContents.on('render-process-gone', (_e, details) => {
     console.error('[electron] renderer crashed:', details.reason, details.exitCode);
     app.quit();
