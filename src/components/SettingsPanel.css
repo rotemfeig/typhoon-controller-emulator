@@ -287,6 +287,26 @@
 }
 
 /* ── Keybinds Tab ── */
+.keybind-group {
+  margin-bottom: 16px;
+}
+
+.keybind-group:last-child {
+  margin-bottom: 0;
+}
+
+.keybind-group-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(140, 200, 255, 0.7);
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(100, 180, 255, 0.12);
+}
+
 .keybind-list {
   display: flex;
   flex-direction: column;
@@ -298,7 +318,6 @@
   align-items: center;
   gap: 10px;
   padding: 0 0 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   margin-bottom: 2px;
 }
 
@@ -313,7 +332,6 @@
 
 .keybind-col-label:nth-child(1) { flex: 1; }
 .keybind-col-label:nth-child(2) { min-width: 100px; text-align: center; }
-.keybind-col-label:nth-child(3) { min-width: 68px; text-align: center; }
 .keybind-col-spacer { width: 24px; flex-shrink: 0; }
 
 .keybind-row {
@@ -389,31 +407,113 @@
   flex-shrink: 0;
 }
 
-.keybind-mode {
-  min-width: 68px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  border: 1px solid rgba(100, 180, 255, 0.15);
-  background: rgba(100, 180, 255, 0.05);
-  color: rgba(140, 200, 255, 0.7);
-  font-family: 'Orbitron', monospace;
-  font-size: 0.5rem;
+.keybind-reset-all {
+  margin-top: 16px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 70, 50, 0.4);
+  background: rgba(200, 40, 30, 0.2);
+  color: rgba(255, 100, 90, 1);
+  font-size: 0.85rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-align: center;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: all 0.15s ease;
+  width: 100%;
 }
 
-.keybind-mode:hover:not(.disabled) {
-  border-color: rgba(100, 180, 255, 0.35);
-  background: rgba(100, 180, 255, 0.1);
-  color: rgba(160, 220, 255, 0.95);
+.keybind-reset-all:hover {
+  background: rgba(220, 50, 35, 0.35);
+  border-color: rgba(255, 80, 60, 0.6);
+  color: rgba(255, 140, 130, 1);
 }
 
-.keybind-mode.disabled {
-  opacity: 0.3;
-  cursor: default;
+.keybind-reset-all:active {
+  background: rgba(200, 40, 30, 0.5);
+  transform: scale(0.98);
+}
+
+/* ── Confirm Dialog ── */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.12s ease;
+}
+
+.confirm-dialog {
+  width: 320px;
+  max-width: 88vw;
+  background: linear-gradient(165deg, #141428 0%, #1a1a30 50%, #12122a 100%);
+  border: 1px solid rgba(100, 180, 255, 0.15);
+  border-radius: 14px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 30px rgba(100, 150, 255, 0.05);
+  padding: 24px;
+  text-align: center;
+  animation: slideUp 0.15s ease;
+}
+
+.confirm-message {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.85rem;
+  color: rgba(200, 210, 240, 0.95);
+  margin: 0 0 6px;
+  letter-spacing: 0.02em;
+}
+
+.confirm-sub {
+  font-size: 0.75rem;
+  color: rgba(160, 170, 200, 0.5);
+  margin: 0 0 20px;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.confirm-btn {
+  flex: 1;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  letter-spacing: 0.02em;
+}
+
+.confirm-btn-cancel {
+  border: 1px solid rgba(150, 160, 200, 0.2);
+  background: rgba(150, 160, 200, 0.08);
+  color: rgba(180, 190, 220, 0.8);
+}
+
+.confirm-btn-cancel:hover {
+  background: rgba(150, 160, 200, 0.15);
+  border-color: rgba(150, 160, 200, 0.35);
+  color: rgba(200, 210, 240, 1);
+}
+
+.confirm-btn-confirm {
+  border: 1px solid rgba(255, 70, 50, 0.4);
+  background: rgba(200, 40, 30, 0.25);
+  color: rgba(255, 100, 90, 1);
+}
+
+.confirm-btn-confirm:hover {
+  background: rgba(220, 50, 35, 0.4);
+  border-color: rgba(255, 80, 60, 0.6);
+  color: rgba(255, 140, 130, 1);
+}
+
+.confirm-btn-confirm:active {
+  transform: scale(0.97);
 }
 
 /* ── Layout Data Tab ── */
