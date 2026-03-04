@@ -1,3 +1,13 @@
+:root {
+  --color-accent-blue: 100, 180, 255;
+  --color-text-white: 255, 255, 255;
+  --color-destructive: 255, 80, 50;
+  --color-success: 80, 200, 120;
+  --font-display: 'Orbitron', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
 *,
 *::before,
 *::after {
@@ -13,7 +23,7 @@ html, body, #root {
 }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
   background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 30%, #16213e 60%, #0f3460 100%);
   color: #e0e0e0;
 }

@@ -6,42 +6,68 @@ import StatusPanel from './components/StatusPanel';
 import SettingsPanel from './components/SettingsPanel';
 import useKeyServer from './hooks/useKeyServer';
 import useKeybindListener from './hooks/useKeybindListener';
+import { getClientPos } from './utils/client-pos';
+import { safeLocalGet, safeLocalSet, safeJsonParse } from './utils/safe-storage';
+import { STORAGE_KEY_LAYOUT, STORAGE_KEY_KEYBINDS, STORAGE_KEY_VISIBILITY } from './constants';
+import type { KeybindMap, ControllerLayout, VisibilityConfig } from './types';
 import './App.css';
 
-const LAYOUT_KEY = 'typhoon-layout-v3';
-const KEYBINDS_KEY = 'typhoon-keybinds-v2';
-const VISIBILITY_KEY = 'typhoon-ctrl-visibility-v1';
-const VISIBILITY_DEFAULTS = { pop: true, left: true, right: true };
+interface LogEntry {
+  id: number;
+  time: number;
+  action: string;
+  button: string;
+}
 
-const DEFAULT_KEYBINDS = {
+interface CtrlGuide {
+  type: 'vertical' | 'horizontal';
+  px: number;
+}
+
+interface DragState {
+  key: string;
+  startX: number;
+  startY: number;
+}
+
+type LayoutMap = Record<string, ControllerLayout>;
+type FrameRefs = Record<string, React.RefObject<HTMLDivElement | null>>;
+
+const VISIBILITY_DEFAULTS: VisibilityConfig = { pop: true, left: true, right: true };
+
+const DEFAULT_KEYBINDS: KeybindMap = {
   'r-trigger':   { key: 't', mode: 'press' },
 };
 
-function readKeybinds() {
-  try {
-    const raw = localStorage.getItem(KEYBINDS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      const out = {};
+function readKeybinds(): KeybindMap {
+  const raw = safeLocalGet(STORAGE_KEY_KEYBINDS);
+  if (raw) {
+    const parsed = safeJsonParse<Record<string, unknown> | null>(raw, null);
+    if (parsed) {
+      const out: KeybindMap = {};
       for (const [btn, val] of Object.entries(parsed)) {
         if (typeof val === 'string') out[btn] = { key: val, mode: 'press' };
-        else if (val && val.key) out[btn] = { key: val.key, mode: val.mode || 'press' };
+        else if (val && typeof val === 'object' && 'key' in val) {
+          const v = val as { key: string; mode?: string };
+          out[btn] = { key: v.key, mode: (v.mode === 'release' ? 'release' : 'press') };
+        }
       }
       return out;
     }
-  } catch { /* ignore */ }
+  }
   return { ...DEFAULT_KEYBINDS };
 }
 
-function loadVisibility() {
-  try {
-    const saved = localStorage.getItem(VISIBILITY_KEY);
-    if (saved) return { ...VISIBILITY_DEFAULTS, ...JSON.parse(saved) };
-  } catch { /* ignore */ }
+function loadVisibility(): VisibilityConfig {
+  const saved = safeLocalGet(STORAGE_KEY_VISIBILITY);
+  if (saved) {
+    const parsed = safeJsonParse<Partial<VisibilityConfig> | null>(saved, null);
+    if (parsed) return { ...VISIBILITY_DEFAULTS, ...parsed };
+  }
   return { ...VISIBILITY_DEFAULTS };
 }
 
-function getLayoutDefaults() {
+function getLayoutDefaults(): LayoutMap {
   return {
     pop:   { x: -247, y: 54.99995332363278, scale: 0.7299999999999998 },
     left:  { x: -37,  y: 27.572860717773438, scale: 1 },
@@ -51,18 +77,13 @@ function getLayoutDefaults() {
 
 const CTRL_SNAP_PX = 12;
 
-function getClientPos(e) {
-  if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  return { x: e.clientX, y: e.clientY };
+function sanitize(v: unknown, fallback: number): number {
+  return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
 }
 
-function sanitize(v, fallback) {
-  return Number.isFinite(v) ? v : fallback;
-}
-
-function sanitizeLayout(l) {
+function sanitizeLayout(l: Record<string, Partial<ControllerLayout>> | null): LayoutMap {
   const d = getLayoutDefaults();
-  const out = {};
+  const out: LayoutMap = {};
   for (const k of Object.keys(d)) {
     out[k] = {
       x: sanitize(l?.[k]?.x, d[k].x),
@@ -73,15 +94,21 @@ function sanitizeLayout(l) {
   return out;
 }
 
-function loadLayout() {
-  try {
-    const saved = localStorage.getItem(LAYOUT_KEY);
-    if (saved) return sanitizeLayout(JSON.parse(saved));
-  } catch { /* ignore */ }
+function loadLayout(): LayoutMap {
+  const saved = safeLocalGet(STORAGE_KEY_LAYOUT);
+  if (saved) {
+    const parsed = safeJsonParse<Record<string, Partial<ControllerLayout>> | null>(saved, null);
+    if (parsed) return sanitizeLayout(parsed);
+  }
   return getLayoutDefaults();
 }
 
-function calcCtrlSnaps(dragKey, nextLayout, frameRefs, prevLayout) {
+function calcCtrlSnaps(
+  dragKey: string,
+  nextLayout: LayoutMap,
+  frameRefs: FrameRefs,
+  prevLayout: LayoutMap,
+): { x: number; y: number; guides: CtrlGuide[] } {
   const allKeys = Object.keys(nextLayout);
   const otherKeys = allKeys.filter((k) => k !== dragKey);
   const dragEl = frameRefs[dragKey]?.current;
@@ -98,14 +125,14 @@ function calcCtrlSnaps(dragKey, nextLayout, frameRefs, prevLayout) {
   const dCx = d.left + d.width / 2;
   const dCy = d.top + d.height / 2;
 
-  let bestX = null;
-  let bestY = null;
+  let bestX: { dist: number; guide: CtrlGuide } | null = null;
+  let bestY: { dist: number; guide: CtrlGuide } | null = null;
 
-  const tryX = (dist, guide) => {
+  const tryX = (dist: number, guide: CtrlGuide) => {
     if (Math.abs(dist) < CTRL_SNAP_PX && (!bestX || Math.abs(dist) < Math.abs(bestX.dist)))
       bestX = { dist, guide };
   };
-  const tryY = (dist, guide) => {
+  const tryY = (dist: number, guide: CtrlGuide) => {
     if (Math.abs(dist) < CTRL_SNAP_PX && (!bestY || Math.abs(dist) < Math.abs(bestY.dist)))
       bestY = { dist, guide };
   };
@@ -136,43 +163,46 @@ function calcCtrlSnaps(dragKey, nextLayout, frameRefs, prevLayout) {
   tryX(dCx - vpCx, { type: 'vertical', px: vpCx });
   tryY(dCy - vpCy, { type: 'horizontal', px: vpCy });
 
-  const guides = [];
+  const guides: CtrlGuide[] = [];
   let x = nextLayout[dragKey].x;
   let y = nextLayout[dragKey].y;
-  if (bestX) { x -= bestX.dist; guides.push(bestX.guide); }
-  if (bestY) { y -= bestY.dist; guides.push(bestY.guide); }
+  const finalX = bestX as { dist: number; guide: CtrlGuide } | null;
+  const finalY = bestY as { dist: number; guide: CtrlGuide } | null;
+  if (finalX) { x -= finalX.dist; guides.push(finalX.guide); }
+  if (finalY) { y -= finalY.dist; guides.push(finalY.guide); }
 
   return { x, y, guides };
 }
 
 export default function App() {
-  const [activeButtons, setActiveButtons] = useState(new Set());
-  const [log, setLog] = useState([]);
+  const [activeButtons, setActiveButtons] = useState<Set<string>>(new Set());
+  const [log, setLog] = useState<LogEntry[]>([]);
   const [configMode, setConfigMode] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [layout, setLayout] = useState(loadLayout);
-  const [ctrlGuides, setCtrlGuides] = useState([]);
-  const [visibility, setVisibility] = useState(loadVisibility);
-  const dragging = useRef(null);
-  const layoutSnapshot = useRef(null);
+  const [layout, setLayout] = useState<LayoutMap>(loadLayout);
+  const [ctrlGuides, setCtrlGuides] = useState<CtrlGuide[]>([]);
+  const [visibility, setVisibility] = useState<VisibilityConfig>(loadVisibility);
+  const dragging = useRef<DragState | null>(null);
+  const layoutSnapshot = useRef<LayoutMap | null>(null);
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
-  const headerRef = useRef(null);
-  const popFrameRef = useRef(null);
-  const leftFrameRef = useRef(null);
-  const rightFrameRef = useRef(null);
-  const frameRefs = useRef({ pop: popFrameRef, left: leftFrameRef, right: rightFrameRef });
+  const headerRef = useRef<HTMLDivElement>(null);
+  const popFrameRef = useRef<HTMLDivElement>(null);
+  const leftFrameRef = useRef<HTMLDivElement>(null);
+  const rightFrameRef = useRef<HTMLDivElement>(null);
+  const frameRefs = useRef<FrameRefs>({ pop: popFrameRef, left: leftFrameRef, right: rightFrameRef });
+  const logIdRef = useRef(0);
 
   useEffect(() => {
-    localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+    safeLocalSet(STORAGE_KEY_LAYOUT, layout);
   }, [layout]);
 
   useEffect(() => {
-    localStorage.setItem(VISIBILITY_KEY, JSON.stringify(visibility));
+    safeLocalSet(STORAGE_KEY_VISIBILITY, visibility);
   }, [visibility]);
 
-  const toggleControllerVisibility = useCallback((key) => {
-    setVisibility((prev) => ({ ...prev, [key]: !prev[key] }));
+  const toggleControllerVisibility = useCallback((key: string) => {
+    setVisibility((prev) => ({ ...prev, [key]: !prev[key as keyof VisibilityConfig] }));
   }, []);
 
   const isElectron = !!window.electronAPI?.isElectron;
@@ -182,18 +212,18 @@ export default function App() {
   const keybindsRef = useRef(keybinds);
   keybindsRef.current = keybinds;
 
-  const handleKeybindsChange = useCallback((newBinds) => {
+  const handleKeybindsChange = useCallback((newBinds: KeybindMap) => {
     setKeybinds(newBinds);
-    try { localStorage.setItem(KEYBINDS_KEY, JSON.stringify(newBinds)); } catch {}
+    safeLocalSet(STORAGE_KEY_KEYBINDS, newBinds);
   }, []);
 
   // --- Key server ---
   const { connected: keyServerConnected, sendKey } = useKeyServer();
 
-  const handleButtonDown = useCallback((buttonName) => {
+  const handleButtonDown = useCallback((buttonName: string) => {
     setActiveButtons((prev) => new Set(prev).add(buttonName));
     setLog((prev) => [
-      { id: Date.now(), action: 'press', button: buttonName },
+      { id: ++logIdRef.current, time: Date.now(), action: 'press', button: buttonName },
       ...prev.slice(0, 49),
     ]);
     const bind = keybindsRef.current[buttonName];
@@ -203,14 +233,14 @@ export default function App() {
     }
   }, [sendKey]);
 
-  const handleButtonUp = useCallback((buttonName) => {
+  const handleButtonUp = useCallback((buttonName: string) => {
     setActiveButtons((prev) => {
       const next = new Set(prev);
       next.delete(buttonName);
       return next;
     });
     setLog((prev) => [
-      { id: Date.now(), action: 'release', button: buttonName },
+      { id: ++logIdRef.current, time: Date.now(), action: 'release', button: buttonName },
       ...prev.slice(0, 49),
     ]);
     const bind = keybindsRef.current[buttonName];
@@ -223,17 +253,17 @@ export default function App() {
   useKeybindListener(keybindsRef, handleButtonDown, handleButtonUp);
 
   // --- Layout drag & snap ---
-  const handleCtrlDragStart = useCallback((key, e) => {
+  const handleCtrlDragStart = useCallback((key: string, e: React.MouseEvent | React.TouchEvent) => {
     if (!configMode) return;
     e.preventDefault();
-    const { x, y } = getClientPos(e);
+    const { x, y } = getClientPos(e.nativeEvent);
     const cur = layoutRef.current[key];
     dragging.current = { key, startX: x - cur.x, startY: y - cur.y };
     document.body.style.cursor = 'grabbing';
   }, [configMode]);
 
   useEffect(() => {
-    const clampY = (candidateY, key) => {
+    const clampY = (candidateY: number, key: string) => {
       const dragEl = frameRefs.current[key]?.current;
       const headerEl = headerRef.current;
       if (!dragEl || !headerEl) return candidateY;
@@ -251,7 +281,7 @@ export default function App() {
       return candidateY;
     };
 
-    const onMove = (e) => {
+    const onMove = (e: MouseEvent | TouchEvent) => {
       const d = dragging.current;
       if (!d) return;
       e.preventDefault();
@@ -288,7 +318,7 @@ export default function App() {
     };
   }, []);
 
-  const handleCtrlWheel = useCallback((key, e) => {
+  const handleCtrlWheel = useCallback((key: string, e: React.WheelEvent) => {
     if (!configMode) return;
     e.preventDefault();
     e.stopPropagation();
@@ -303,7 +333,7 @@ export default function App() {
     layoutSnapshot.current = structuredClone(layout);
     setConfigMode(true);
     setSettingsOpen(false);
-    if (isElectron) window.electronAPI.setFocusable(false);
+    if (isElectron) window.electronAPI!.setFocusable(false);
   }, [layout, isElectron]);
 
   const applyConfig = useCallback(() => {
@@ -334,14 +364,14 @@ export default function App() {
           <div className="titlebar-controls">
             <button
               className="titlebar-btn titlebar-minimize"
-              onClick={() => window.electronAPI.minimize()}
+              onClick={() => window.electronAPI!.minimize()}
               aria-label="Minimize"
             >
               <svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 6h8" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
             </button>
             <button
               className="titlebar-btn titlebar-close"
-              onClick={() => window.electronAPI.close()}
+              onClick={() => window.electronAPI!.close()}
               aria-label="Close"
             >
               <svg viewBox="0 0 12 12" width="12" height="12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
@@ -362,7 +392,7 @@ export default function App() {
             onClick={() => {
               const next = !settingsOpen;
               setSettingsOpen(next);
-              if (isElectron) window.electronAPI.setFocusable(next);
+              if (isElectron) window.electronAPI!.setFocusable(next);
             }}
           >
             <svg viewBox="0 0 24 24" className="config-icon" fill="none" stroke="currentColor" strokeWidth="2">
@@ -387,7 +417,7 @@ export default function App() {
         isOpen={settingsOpen}
         onClose={() => {
           setSettingsOpen(false);
-          if (isElectron) window.electronAPI.setFocusable(false);
+          if (isElectron) window.electronAPI!.setFocusable(false);
         }}
         configMode={configMode}
         onEnterConfig={enterConfigMode}
@@ -418,15 +448,15 @@ export default function App() {
                 transform: `translate(${layout.pop.x}px, ${layout.pop.y}px) scale(${layout.pop.scale})`,
               }}
               onMouseDown={(e) => {
-                if (e.target.closest('.pctrl-zone, .pctrl-btn')) return;
+                if ((e.target as HTMLElement).closest('.pctrl-zone, .pctrl-btn')) return;
                 handleCtrlDragStart('pop', e);
               }}
               onTouchStart={(e) => {
-                if (e.target.closest('.pctrl-zone, .pctrl-btn')) return;
+                if ((e.target as HTMLElement).closest('.pctrl-zone, .pctrl-btn')) return;
                 handleCtrlDragStart('pop', e);
               }}
               onWheel={(e) => {
-                if (e.target.closest('.pctrl-zone')) return;
+                if ((e.target as HTMLElement).closest('.pctrl-zone')) return;
                 handleCtrlWheel('pop', e);
               }}
             >
@@ -447,15 +477,15 @@ export default function App() {
                 transform: `translate(${layout.left.x}px, ${layout.left.y}px) scale(${layout.left.scale})`,
               }}
               onMouseDown={(e) => {
-                if (e.target.closest('.btn-zone, .ctrl-btn')) return;
+                if ((e.target as HTMLElement).closest('.btn-zone, .ctrl-btn')) return;
                 handleCtrlDragStart('left', e);
               }}
               onTouchStart={(e) => {
-                if (e.target.closest('.btn-zone, .ctrl-btn')) return;
+                if ((e.target as HTMLElement).closest('.btn-zone, .ctrl-btn')) return;
                 handleCtrlDragStart('left', e);
               }}
               onWheel={(e) => {
-                if (e.target.closest('.btn-zone')) return;
+                if ((e.target as HTMLElement).closest('.btn-zone')) return;
                 handleCtrlWheel('left', e);
               }}
             >
@@ -476,15 +506,15 @@ export default function App() {
                 transform: `translate(${layout.right.x}px, ${layout.right.y}px) scale(${layout.right.scale})`,
               }}
               onMouseDown={(e) => {
-                if (e.target.closest('.lctrl-zone, .lctrl-btn')) return;
+                if ((e.target as HTMLElement).closest('.lctrl-zone, .lctrl-btn')) return;
                 handleCtrlDragStart('right', e);
               }}
               onTouchStart={(e) => {
-                if (e.target.closest('.lctrl-zone, .lctrl-btn')) return;
+                if ((e.target as HTMLElement).closest('.lctrl-zone, .lctrl-btn')) return;
                 handleCtrlDragStart('right', e);
               }}
               onWheel={(e) => {
-                if (e.target.closest('.lctrl-zone')) return;
+                if ((e.target as HTMLElement).closest('.lctrl-zone')) return;
                 handleCtrlWheel('right', e);
               }}
             >

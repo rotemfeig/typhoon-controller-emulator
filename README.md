@@ -1,50 +1,82 @@
 <p align="center">
-  <img src="build/icon.png" alt="Typhoon Controller" width="120" />
+  <img src="build/icon.png" alt="Typhoon Controller" width="140" />
 </p>
 
-<h1 align="center">Typhoon Controller Emulator</h1>
+<h1 align="center">
+  Typhoon Controller Emulator
+</h1>
 
 <p align="center">
-  A desktop overlay that emulates hardware controllers for Unreal Engine projects.<br/>
-  Click on-screen buttons to simulate real keyboard input — the overlay stays on top and never steals focus.
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/version-1.3.0-blue?style=flat-square" alt="Version" />
-  <img src="https://img.shields.io/badge/platform-Windows-0078d4?style=flat-square&logo=windows" alt="Platform" />
-  <img src="https://img.shields.io/badge/license-Private-gray?style=flat-square" alt="License" />
+  <strong>A desktop overlay that emulates hardware controllers for Unreal Engine projects.</strong><br/>
+  Click on-screen buttons to send real keyboard scan codes — the overlay stays on top and <em>never</em> steals focus.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=white" alt="React" />
-  <img src="https://img.shields.io/badge/Electron-40-47848F?style=for-the-badge&logo=electron&logoColor=white" alt="Electron" />
-  <img src="https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
-  <img src="https://img.shields.io/badge/Node.js-20+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
-  <img src="https://img.shields.io/badge/WebSocket-ws-010101?style=for-the-badge&logo=socketdotio&logoColor=white" alt="WebSocket" />
+  <img src="https://img.shields.io/badge/version-1.4.0-ff3c3c?style=for-the-badge&labelColor=0a0a1a" alt="Version" />
+  <img src="https://img.shields.io/badge/platform-Windows-0078d4?style=for-the-badge&logo=windows&logoColor=white&labelColor=0a0a1a" alt="Platform" />
+  <img src="https://img.shields.io/badge/license-Private-555?style=for-the-badge&labelColor=0a0a1a" alt="License" />
+  <img src="https://img.shields.io/badge/Unreal%20Engine-compatible-0E1128?style=for-the-badge&logo=unrealengine&logoColor=white&labelColor=0a0a1a" alt="UE Compatible" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/nut--js-keyboard%20simulation-FF6B6B?style=for-the-badge" alt="nut-js" />
-  <img src="https://img.shields.io/badge/electron--builder-portable%20exe-1B1F23?style=for-the-badge&logo=electron&logoColor=white" alt="electron-builder" />
-  <img src="https://img.shields.io/badge/Sharp-image%20processing-99CC00?style=for-the-badge" alt="Sharp" />
+  <img src="https://img.shields.io/badge/React_18-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Electron_40-47848F?style=flat-square&logo=electron&logoColor=white" alt="Electron" />
+  <img src="https://img.shields.io/badge/Vite_6-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white" alt="Vitest" />
+  <img src="https://img.shields.io/badge/Node.js_20+-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/koffi-FFI-FF6B6B?style=flat-square" alt="koffi" />
+  <img src="https://img.shields.io/badge/WebSocket-ws-010101?style=flat-square&logo=socketdotio&logoColor=white" alt="WebSocket" />
 </p>
 
 ---
 
-## Features
+## Highlights
 
-- **Always-on-top overlay** — sits above your game/application without stealing focus
-- **OS-level key simulation** — button presses trigger real keyboard input via nut-js, works in any application
-- **Multiple controller modules** — Pop, Left, and Right controllers, each independently positionable and scalable
-- **Interactive components** — joystick, 3-way momentary levers, drag lever, toggle switch, D-pad, and buttons
-- **Continuous input** — joystick and drag lever hold keys down for smooth game engine integration
-- **Edit Layout mode** — drag controllers and buttons, scroll to resize, snap-to-grid alignment guides
-- **Configurable keybinds** — assign any key to any button from the organized per-controller settings panel
-- **Controller visibility** — show/hide individual controllers from settings
-- **Layout Data editor** — view and export all positions, sizes, and keybinds as JSON
-- **Persistent configuration** — all settings saved to localStorage and restored on launch
-- **System tray** — minimize to tray, show/hide, quit from context menu
-- **Portable exe** — single-file Windows executable, no installation required
+<table>
+<tr>
+<td width="50%">
+
+### :joystick: Full Controller Suite
+Three independent controller modules — **Pop**, **Left**, and **Right** — each with joystick, 3-way levers, drag lever, toggle switch, D-pad, action buttons, and triggers.
+
+</td>
+<td width="50%">
+
+### :dart: Hardware Scan Codes
+Sends **Windows `SendInput` with `KEYEVENTF_SCANCODE`** via `koffi` FFI — compatible with Raw Input / DirectInput apps like **Unreal Engine**.
+
+</td>
+</tr>
+<tr>
+<td>
+
+### :eyes: Non-Intrusive Overlay
+Always-on-top, **unfocusable** Electron window — never steals focus from your game or editor. Minimize to system tray when not needed.
+
+</td>
+<td>
+
+### :wrench: Fully Configurable
+Drag to reposition, scroll to resize, snap-to-grid guides. Assign any key to any button. Export/import layout as JSON.
+
+</td>
+</tr>
+<tr>
+<td>
+
+### :zap: Low Latency Input
+Synchronous native `SendInput` calls with 5 ms repeat interval. No async overhead, no virtual key translation — direct scan code injection.
+
+</td>
+<td>
+
+### :package: Portable Exe
+Single-file Windows executable via `electron-builder`. No installation, no runtime dependencies — just download and run.
+
+</td>
+</tr>
+</table>
 
 ---
 
@@ -52,7 +84,7 @@
 
 ### Download
 
-Grab the latest portable `.exe` from the [Releases](https://github.com/rotemfeig/typhoon-controller-emulator/releases) page. No installation needed — just run it.
+Grab the latest portable `.exe` from the [**Releases**](https://github.com/rotemfeig/typhoon-controller-emulator/releases) page — no installation needed.
 
 ### Development
 
@@ -60,32 +92,36 @@ Grab the latest portable `.exe` from the [Releases](https://github.com/rotemfeig
 # Install dependencies
 npm install
 
-# Run with Electron (full app with key simulation)
+# Full Electron app with key simulation
 npm run electron
 
-# Run UI only in browser (no key simulation)
+# UI only in browser (no key simulation)
 npm run dev
+
+# Run tests
+npx vitest run
 ```
 
 ### Build Portable Exe
 
 ```bash
 npm run build:electron
+# → Output in out/
 ```
-
-Output goes to the `out/` directory.
 
 ---
 
 ## Usage
 
-1. **Launch the app** — the overlay window appears on top of everything
-2. **Open Settings** (gear icon) — the window becomes focusable so you can interact
-3. **Keybinds tab** — click a key slot, press the key you want to assign
-4. **Edit Layout** — drag controllers to reposition, scroll to resize, hold Shift for fine control
-5. **Close Settings** — the window returns to unfocusable overlay mode
-6. **Use the controllers** — click buttons to simulate keyboard input in whatever app has focus
-7. **Press F12** — opens developer tools for debugging
+| Step | Action |
+|:----:|--------|
+| **1** | Launch the app — the overlay appears on top of everything |
+| **2** | Click the **gear icon** to open Settings (window becomes focusable) |
+| **3** | **Keybinds tab** — click a key slot, press the desired key |
+| **4** | **Edit Layout** — drag controllers, scroll to resize, Shift for fine control |
+| **5** | Close Settings — window returns to unfocusable overlay mode |
+| **6** | Click controller buttons to send keyboard input to the focused app |
+| **7** | **F12** — toggle developer tools |
 
 ---
 
@@ -93,53 +129,82 @@ Output goes to the `out/` directory.
 
 ```
 typhoon-controller-emulator/
-├── electron/              # Electron main process, preload, tray
-│   ├── main.cjs           # Window creation, tray, IPC
-│   └── preload.cjs        # Context bridge API
-├── server/                # WebSocket key simulation server
-│   ├── key-server.js      # Standalone dev server
-│   └── key-server-embedded.cjs  # Embedded server for packaged app
+├── electron/                    # Electron main process
+│   ├── main.cjs                 # Window creation, tray, IPC, screen-aware sizing
+│   └── preload.cjs              # Context bridge API
+├── server/                      # Key simulation backend
+│   ├── key-server.js            # Standalone dev server (ESM)
+│   ├── key-server-embedded.cjs  # Embedded server for packaged app (CJS)
+│   ├── win-input.cjs            # koffi FFI wrapper → SendInput with scan codes
+│   └── scan-codes.cjs           # Browser key name → Windows scan code map
 ├── src/
 │   ├── components/
-│   │   ├── PopController.jsx/css    # Pop controller (joystick, levers, drag, toggle, buttons)
-│   │   ├── Controller.jsx/css       # Left controller (D-pad, push, action, trigger)
-│   │   ├── LeftController.jsx/css   # Right controller (middle, trigger)
-│   │   ├── SettingsPanel.jsx/css    # Settings with keybinds, layout, data tabs
-│   │   └── StatusPanel.jsx/css      # Active button status indicators
+│   │   ├── PopController.tsx    # Pop controller (joystick, levers, toggle, buttons)
+│   │   ├── Controller.tsx       # Right controller (D-pad, push, action, trigger)
+│   │   ├── LeftController.tsx   # Left controller (middle, trigger)
+│   │   ├── ControllerButton.tsx # Shared button component
+│   │   ├── SettingsPanel.tsx    # Settings: keybinds, layout, data tabs
+│   │   └── StatusPanel.tsx      # Live button status indicators
 │   ├── hooks/
-│   │   ├── useKeyServer.js          # WebSocket connection management
-│   │   └── useKeybindListener.js    # Keyboard-to-button bridge
-│   ├── App.jsx            # Main app: layout, drag, snapping, keybind logic
-│   └── main.jsx           # React entry point
-├── public/                # Controller reference images
-├── build/                 # App icon assets
-└── scripts/               # Icon processing utilities
+│   │   ├── useKeyServer.ts      # WebSocket connection management
+│   │   ├── useKeybindListener.ts# Keyboard → button bridge
+│   │   ├── useButtonHandlers.ts # Press/release handler factory
+│   │   ├── useControllerConfig.ts # Layout persistence
+│   │   └── useControllerDrag.ts # Drag & resize logic
+│   ├── utils/
+│   │   ├── snap.ts              # Snap-to-grid alignment
+│   │   ├── safe-storage.ts      # localStorage wrapper
+│   │   └── client-pos.ts        # Position utilities
+│   ├── types.ts                 # Shared TypeScript interfaces
+│   ├── constants.ts             # App-wide constants
+│   ├── App.tsx                  # Root: layout, drag, snapping, keybind logic
+│   └── main.tsx                 # React entry point
+├── public/                      # Controller reference images
+├── build/                       # App icon assets
+└── scripts/                     # Icon processing utilities
 ```
 
 ---
 
 ## Built With
 
-### Core Technologies
+| Category | Technology | Role |
+|----------|-----------|------|
+| **UI Framework** | [React 18](https://react.dev/) | Functional components, hooks, custom hooks |
+| **Language** | [TypeScript](https://www.typescriptlang.org/) | Full type safety across components, hooks, and utilities |
+| **Desktop Shell** | [Electron 40](https://www.electronjs.org/) | Unfocusable always-on-top overlay, tray, IPC |
+| **Bundler** | [Vite 6](https://vite.dev/) | Dev server with HMR, optimized production builds |
+| **Testing** | [Vitest](https://vitest.dev/) | Unit tests for hooks, utilities, and server logic |
+| **Key Simulation** | [koffi](https://koffi.dev/) | FFI calls to `user32.dll` `SendInput` with hardware scan codes |
+| **Networking** | [ws](https://github.com/websockets/ws) | Low-latency WebSocket bridge between UI and key server |
+| **Packaging** | [electron-builder](https://www.electron.build/) | Single portable `.exe`, no installation |
+| **Image Processing** | [Sharp](https://sharp.pixelplumbing.com/) | Multi-resolution icon generation |
 
-- **[React 18](https://react.dev/)** — Component-based UI built entirely with functional components, hooks (`useState`, `useRef`, `useCallback`, `useEffect`), and custom hooks for WebSocket and keybind management
-- **[Electron 40](https://www.electronjs.org/)** — Desktop shell providing an unfocusable, always-on-top, transparent overlay window with system tray integration and IPC communication
-- **[Vite 6](https://vite.dev/)** — Lightning-fast dev server with HMR and optimized production builds
-- **[Node.js](https://nodejs.org/)** — Server runtime powering the key simulation backend
+---
 
-### Key Libraries
+## What's New in v1.4
 
-- **[@nut-tree-fork/nut-js](https://github.com/nut-tree/nut-js)** — Native OS-level keyboard simulation via `pressKey`/`releaseKey`, enabling real key input that works in any focused application including Unreal Engine
-- **[ws](https://github.com/websockets/ws)** — WebSocket server bridging the React frontend to the Node.js key server for real-time, low-latency key event transmission
-- **[electron-builder](https://www.electron.build/)** — Packages the entire app into a single portable Windows `.exe` with no installation required
-- **[Sharp](https://sharp.pixelplumbing.com/)** — High-performance image processing for generating multi-resolution app icons
-- **[concurrently](https://github.com/open-cli-tools/concurrently)** — Orchestrates parallel dev processes (Vite, key server, Electron) in a single terminal
-- **[React DOM](https://react.dev/)** — DOM rendering for the React component tree
+### :rocket: Hardware Scan Code Input
+Replaced `nut-js` virtual key codes with direct **Windows `SendInput` API** calls using `KEYEVENTF_SCANCODE` via the `koffi` FFI library. Input now registers correctly in **Unreal Engine** and other Raw Input / DirectInput applications.
 
-### Frontend Stack
+### :bug: Bug Fixes
+- **Touch double-fire** — toggle switches no longer fire twice on touch devices
+- **Lever state ordering** — PopLever button up/down events now fire in the correct sequence
+- **Log ID collisions** — status panel entries use incrementing IDs instead of `Date.now()`
+- **Stuck keybinds** — keyboard listener releases all held buttons on cleanup
+- **Copied state** — "Copied!" indicator in settings now auto-resets after 2 seconds
 
-- **CSS3** — Hand-crafted 3D controller aesthetics using gradients, shadows, transforms, and animations for realistic button, joystick, lever, and toggle switch visuals
-- **localStorage** — Persistent client-side storage for all layout positions, keybinds, and visibility settings
+### :art: Config Mode Alignment
+Fixed `box-sizing` on config mode overlays so dashed borders don't shift button positions by 4px.
+
+### :arrows_counterclockwise: Responsive Layout
+- Controllers scale with both viewport width **and** height (`min(vw, vh)` clamping)
+- Status panel no longer overlaps controllers on small screens
+- Electron window clamps to screen work area on launch
+- Flex containers properly shrink with `min-height: 0`
+
+### :page_facing_up: TypeScript Migration
+Full codebase migrated from `.jsx`/`.js` to `.tsx`/`.ts` with strict type checking.
 
 ---
 
@@ -147,12 +212,14 @@ typhoon-controller-emulator/
 
 | Command | Description |
 |---------|-------------|
-| `npm run dev` | Start Vite + key server (browser mode) |
-| `npm run dev:ui` | Start Vite only (no key simulation) |
-| `npm run dev:keys` | Start key server only |
+| `npm run dev` | Vite + key server (browser mode) |
+| `npm run dev:ui` | Vite only (no key simulation) |
+| `npm run dev:keys` | Key server only |
 | `npm run electron` | Full Electron app with all services |
 | `npm run build` | Production build (web assets) |
 | `npm run build:electron` | Build portable Windows exe |
+| `npx vitest run` | Run all unit tests |
+| `npx tsc --noEmit` | Type-check without emitting |
 
 ---
 

@@ -17,7 +17,7 @@
 }
 
 .titlebar-title {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: 0.55rem;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -99,7 +99,7 @@
 }
 
 .app-title {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: clamp(1rem, 2.6vw, 2rem);
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -138,7 +138,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: clamp(0.55rem, 0.8vw, 0.8rem);
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -161,16 +161,16 @@
 }
 
 .config-toggle:hover {
-  border-color: rgba(100, 180, 255, 0.3);
-  background: rgba(100, 180, 255, 0.06);
+  border-color: rgba(var(--color-accent-blue), 0.3);
+  background: rgba(var(--color-accent-blue), 0.06);
   color: rgba(160, 210, 255, 0.8);
 }
 
 .config-toggle.active {
-  border-color: rgba(100, 180, 255, 0.5);
-  background: rgba(100, 180, 255, 0.1);
+  border-color: rgba(var(--color-accent-blue), 0.5);
+  background: rgba(var(--color-accent-blue), 0.1);
   color: rgba(160, 210, 255, 0.95);
-  box-shadow: 0 0 16px rgba(100, 160, 255, 0.1);
+  box-shadow: 0 0 16px rgba(var(--color-accent-blue), 0.1);
 }
 
 .config-toggle.active .config-icon {
@@ -182,7 +182,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: clamp(0.45rem, 0.65vw, 0.6rem);
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -192,35 +192,35 @@
   flex-shrink: 0;
   padding: clamp(4px, 0.4vw, 8px) clamp(8px, 0.8vw, 14px);
   border-radius: 6px;
-  border: 1px solid rgba(255, 100, 80, 0.2);
-  background: rgba(255, 80, 50, 0.05);
+  border: 1px solid rgba(var(--color-destructive), 0.2);
+  background: rgba(var(--color-destructive), 0.05);
   transition: all 0.3s ease;
 }
 
 .key-server-status.connected {
   color: rgba(120, 230, 160, 0.85);
-  border-color: rgba(80, 200, 120, 0.25);
-  background: rgba(80, 200, 120, 0.05);
+  border-color: rgba(var(--color-success), 0.25);
+  background: rgba(var(--color-success), 0.05);
 }
 
 .key-server-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: rgba(255, 100, 80, 0.7);
-  box-shadow: 0 0 6px rgba(255, 80, 50, 0.4);
+  background: rgba(var(--color-destructive), 0.7);
+  box-shadow: 0 0 6px rgba(var(--color-destructive), 0.4);
   transition: all 0.3s ease;
 }
 
 .key-server-status.connected .key-server-dot {
   background: rgba(80, 220, 120, 0.9);
-  box-shadow: 0 0 8px rgba(80, 200, 120, 0.5);
+  box-shadow: 0 0 8px rgba(var(--color-success), 0.5);
   animation: keyServerPulse 2s ease-in-out infinite;
 }
 
 @keyframes keyServerPulse {
-  0%, 100% { box-shadow: 0 0 6px rgba(80, 200, 120, 0.4); }
-  50% { box-shadow: 0 0 12px rgba(80, 200, 120, 0.7); }
+  0%, 100% { box-shadow: 0 0 6px rgba(var(--color-success), 0.4); }
+  50% { box-shadow: 0 0 12px rgba(var(--color-success), 0.7); }
 }
 
 /* ── Main ── */
@@ -231,6 +231,8 @@
   gap: 2rem;
   width: 100%;
   flex: 1;
+  min-height: 0;
+  padding-bottom: clamp(100px, 14vh, 160px);
 }
 
 /* ── Controllers Side by Side ── */
@@ -253,14 +255,14 @@
 }
 
 .ctrl-frame.configuring {
-  border-color: rgba(100, 180, 255, 0.25);
+  border-color: rgba(var(--color-accent-blue), 0.25);
   cursor: grab;
-  box-shadow: 0 0 20px rgba(100, 160, 255, 0.06);
+  box-shadow: 0 0 20px rgba(var(--color-accent-blue), 0.06);
 }
 
 .ctrl-frame.configuring:hover {
-  border-color: rgba(100, 180, 255, 0.45);
-  box-shadow: 0 0 24px rgba(100, 160, 255, 0.1);
+  border-color: rgba(var(--color-accent-blue), 0.45);
+  box-shadow: 0 0 24px rgba(var(--color-accent-blue), 0.1);
 }
 
 .ctrl-frame.configuring:active {
@@ -304,9 +306,9 @@
   padding: 10px 16px;
   background: rgba(10, 10, 28, 0.92);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(100, 180, 255, 0.2);
+  border: 1px solid rgba(var(--color-accent-blue), 0.2);
   border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(100, 160, 255, 0.06);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(var(--color-accent-blue), 0.06);
   animation: configBarSlide 0.25s ease-out;
 }
 
@@ -316,15 +318,15 @@
 }
 
 .config-bar-apply {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: clamp(0.55rem, 0.75vw, 0.75rem);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 8px 20px;
   border-radius: 8px;
-  border: 1px solid rgba(80, 200, 120, 0.45);
-  background: rgba(80, 200, 120, 0.15);
+  border: 1px solid rgba(var(--color-success), 0.45);
+  background: rgba(var(--color-success), 0.15);
   color: rgba(120, 230, 160, 0.95);
   cursor: pointer;
   transition: all 0.15s ease;
@@ -332,22 +334,22 @@
 }
 
 .config-bar-apply:hover {
-  border-color: rgba(80, 200, 120, 0.7);
-  background: rgba(80, 200, 120, 0.25);
+  border-color: rgba(var(--color-success), 0.7);
+  background: rgba(var(--color-success), 0.25);
   color: rgba(160, 255, 190, 1);
-  box-shadow: 0 0 16px rgba(80, 200, 120, 0.15);
+  box-shadow: 0 0 16px rgba(var(--color-success), 0.15);
 }
 
 .config-bar-cancel {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: clamp(0.55rem, 0.75vw, 0.75rem);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 8px 16px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 100, 80, 0.35);
-  background: rgba(255, 80, 50, 0.1);
+  border: 1px solid rgba(var(--color-destructive), 0.35);
+  background: rgba(var(--color-destructive), 0.1);
   color: rgba(255, 140, 120, 0.8);
   cursor: pointer;
   transition: all 0.15s ease;
@@ -355,10 +357,10 @@
 }
 
 .config-bar-cancel:hover {
-  border-color: rgba(255, 100, 80, 0.6);
-  background: rgba(255, 80, 50, 0.2);
+  border-color: rgba(var(--color-destructive), 0.6);
+  background: rgba(var(--color-destructive), 0.2);
   color: rgba(255, 180, 160, 1);
-  box-shadow: 0 0 16px rgba(255, 80, 50, 0.12);
+  box-shadow: 0 0 16px rgba(var(--color-destructive), 0.12);
 }
 
 /* ── Responsive ── */

@@ -14,7 +14,7 @@
 .pctrl-container {
   position: relative;
   display: inline-block;
-  max-width: clamp(280px, 28vw, 580px);
+  max-width: clamp(280px, min(28vw, calc((100vh - 12rem) * 0.75)), 580px);
   width: 100%;
   overflow: visible;
 }
@@ -47,8 +47,9 @@
    ════════════════════════════════════════════ */
 
 .pctrl-zone.configuring {
-  border: 2px dashed rgba(100, 180, 255, 0.6);
-  background: rgba(100, 180, 255, 0.08);
+  box-sizing: border-box;
+  border: 2px dashed rgba(var(--color-accent-blue), 0.6);
+  background: rgba(var(--color-accent-blue), 0.08);
   cursor: grab;
   display: flex;
   align-items: center;
@@ -57,23 +58,23 @@
 }
 
 .pctrl-zone.configuring:hover {
-  border-color: rgba(100, 180, 255, 0.9);
-  background: rgba(100, 180, 255, 0.14);
+  border-color: rgba(var(--color-accent-blue), 0.9);
+  background: rgba(var(--color-accent-blue), 0.14);
 }
 
 .pctrl-zone.configuring:active {
   cursor: grabbing;
   border-color: rgba(160, 210, 255, 1);
-  background: rgba(100, 180, 255, 0.2);
+  background: rgba(var(--color-accent-blue), 0.2);
 }
 
 .pctrl-zone-label {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: clamp(0.4rem, 0.9vw, 0.6rem);
   font-weight: 700;
   letter-spacing: 0.15em;
-  color: rgba(130, 190, 255, 0.9);
-  text-shadow: 0 0 8px rgba(100, 160, 255, 0.4);
+  color: rgba(var(--color-accent-blue), 0.9);
+  text-shadow: 0 0 8px rgba(var(--color-accent-blue), 0.4);
   pointer-events: none;
 }
 
@@ -237,8 +238,8 @@
 }
 
 .pctrl-switch--up .pctrl-switch-notch--up {
-  background: rgba(100, 180, 255, 0.9);
-  box-shadow: 0 0 6px rgba(100, 180, 255, 0.5), 0 0 12px rgba(100, 180, 255, 0.2);
+  background: rgba(var(--color-accent-blue), 0.9);
+  box-shadow: 0 0 6px rgba(var(--color-accent-blue), 0.5), 0 0 12px rgba(var(--color-accent-blue), 0.2);
 }
 
 .pctrl-switch--center .pctrl-switch-notch--center {
@@ -247,8 +248,8 @@
 }
 
 .pctrl-switch--down .pctrl-switch-notch--down {
-  background: rgba(100, 180, 255, 0.9);
-  box-shadow: 0 0 6px rgba(100, 180, 255, 0.5), 0 0 12px rgba(100, 180, 255, 0.2);
+  background: rgba(var(--color-accent-blue), 0.9);
+  box-shadow: 0 0 6px rgba(var(--color-accent-blue), 0.5), 0 0 12px rgba(var(--color-accent-blue), 0.2);
 }
 
 /* Invisible click zones */
@@ -487,8 +488,8 @@
   background: rgba(120, 180, 255, 0.15);
 }
 .pctrl-dpad-btn:not(.pctrl-dpad-center).active .pctrl-dpad-arrow {
-  fill: rgba(100, 180, 255, 1);
-  filter: drop-shadow(0 0 6px rgba(100, 180, 255, 0.8))
+  fill: rgba(var(--color-accent-blue), 1);
+  filter: drop-shadow(0 0 6px rgba(var(--color-accent-blue), 0.8))
           drop-shadow(0 0 14px rgba(80, 150, 255, 0.4))
           drop-shadow(0 0 24px rgba(60, 130, 255, 0.15));
 }
@@ -595,11 +596,11 @@
   box-shadow:
     0 3px 8px rgba(0, 0, 0, 0.65),
     0 1px 3px rgba(0, 0, 0, 0.4),
-    0 0 12px rgba(100, 160, 255, 0.2),
+    0 0 12px rgba(var(--color-accent-blue), 0.2),
     0 0 24px rgba(80, 140, 255, 0.08),
     inset 0 1px 1px rgba(255, 255, 255, 0.12),
     inset 0 -1px 2px rgba(0, 0, 0, 0.3);
-  border-color: rgba(100, 160, 255, 0.25);
+  border-color: rgba(var(--color-accent-blue), 0.25);
 }
 
 .pctrl-joystick.active .pctrl-joystick-well {
@@ -688,8 +689,8 @@
     0 3px 7px rgba(0, 0, 0, 0.7),
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
     inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-    0 0 10px rgba(100, 160, 255, 0.12);
-  border-color: rgba(100, 160, 255, 0.2);
+    0 0 10px rgba(var(--color-accent-blue), 0.12);
+  border-color: rgba(var(--color-accent-blue), 0.2);
 }
 
 /* ════════════════════════════════════════════
@@ -735,7 +736,7 @@
     rgba(10, 10, 14, 1) 100%);
   box-shadow:
     inset 0 2px 6px rgba(0, 0, 0, 0.6),
-    0 0 10px rgba(100, 160, 255, 0.15),
+    0 0 10px rgba(var(--color-accent-blue), 0.15),
     0 0 20px rgba(80, 140, 255, 0.06);
 }
 

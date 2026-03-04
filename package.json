@@ -11,7 +11,9 @@
     "electron": "concurrently --kill-others -n vite,keys,electron -c cyan,green,magenta \"vite\" \"node server/key-server.js\" \"electron .\"",
     "build": "vite build",
     "build:electron": "vite build && electron-builder --win",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest",
+    "typecheck": "tsc --noEmit"
   },
   "build": {
     "appId": "com.typhoon.controller-emulator",
@@ -33,9 +35,7 @@
       }
     ],
     "asarUnpack": [
-      "node_modules/@nut-tree-fork/**",
-      "node_modules/node-gyp-build/**",
-      "node_modules/bindings/**",
+      "node_modules/koffi/**",
       "server/**"
     ],
     "win": {
@@ -45,19 +45,24 @@
     }
   },
   "dependencies": {
-    "@nut-tree-fork/nut-js": "^4.2.6",
     "concurrently": "^9.2.1",
+    "koffi": "^2.15.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "sharp": "^0.34.5",
     "ws": "^8.19.0"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "electron": "^40.6.1",
     "electron-builder": "^26.8.1",
-    "vite": "^6.0.5"
+    "jsdom": "^28.1.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.0.5",
+    "vitest": "^4.0.18"
   }
 }
