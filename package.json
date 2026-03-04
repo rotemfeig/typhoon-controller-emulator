@@ -17,7 +17,7 @@
     "appId": "com.typhoon.controller-emulator",
     "productName": "Typhoon Controller",
     "directories": {
-      "output": "dist-electron"
+      "output": "out"
     },
     "files": [
       "dist/**/*",
@@ -32,14 +32,16 @@
         "to": "icon.png"
       }
     ],
+    "asarUnpack": [
+      "node_modules/@nut-tree-fork/**",
+      "node_modules/node-gyp-build/**",
+      "node_modules/bindings/**",
+      "server/**"
+    ],
     "win": {
-      "target": "nsis",
-      "icon": "build/icon.png"
-    },
-    "nsis": {
-      "oneClick": true,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": false
+      "target": "portable",
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
     }
   },
   "dependencies": {

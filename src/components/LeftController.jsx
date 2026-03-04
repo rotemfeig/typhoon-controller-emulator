@@ -2,7 +2,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { calcSnaps } from '../utils/snap';
 import './LeftController.css';
 
-const IMG_SRC = '/right-controller.png?v=4';
+const IMG_SRC = './right-controller.png?v=4';
 
 const STORAGE_KEY = 'typhoon-right-config-v3';
 

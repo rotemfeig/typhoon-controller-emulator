@@ -2,41 +2,47 @@ const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage } = require('electr
 const path = require('path');
 const http = require('http');
 
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+  return;
+}
+
 const isDev = !app.isPackaged;
 const VITE_URL = 'http://localhost:5173';
 const ICON_PATH = isDev
   ? path.join(__dirname, '..', 'build', 'icon.png')
   : path.join(process.resourcesPath, 'icon.png');
 
-app.setPath('userData', path.join(app.getPath('appData'), 'TyphoonController'));
+const userDataName = isDev ? 'TyphoonController-dev' : 'TyphoonController';
+app.setPath('userData', path.join(app.getPath('appData'), userDataName));
 
 let win = null;
 let taskbarWin = null;
 let tray = null;
-let keyServerProcess = null;
+let embeddedKeyServer = null;
+let isQuitting = false;
 
 function loadIcon(size) {
   return nativeImage.createFromPath(ICON_PATH).resize({ width: size, height: size, quality: 'best' });
 }
 
 function startKeyServer() {
-  if (!isDev) {
-    const { spawn } = require('child_process');
-    const serverPath = path.join(__dirname, '..', 'server', 'key-server.js');
-    keyServerProcess = spawn(process.execPath, [serverPath], {
-      stdio: 'ignore',
-      windowsHide: true,
-    });
-    keyServerProcess.on('error', (err) => {
+  if (isDev) return;
+  setImmediate(() => {
+    try {
+      embeddedKeyServer = require(path.join(__dirname, '..', 'server', 'key-server-embedded.cjs'));
+      embeddedKeyServer.start();
+    } catch (err) {
       console.error('[key-server] failed to start:', err.message);
-    });
-  }
+    }
+  });
 }
 
 function stopKeyServer() {
-  if (keyServerProcess) {
-    keyServerProcess.kill();
-    keyServerProcess = null;
+  if (embeddedKeyServer) {
+    embeddedKeyServer.stop();
+    embeddedKeyServer = null;
   }
 }
 
@@ -91,8 +97,8 @@ function createTray() {
 
 function createTaskbarWindow() {
   taskbarWin = new BrowserWindow({
-    width: 0,
-    height: 0,
+    width: 1,
+    height: 1,
     x: -1000,
     y: -1000,
     show: false,
@@ -108,8 +114,10 @@ function createTaskbarWindow() {
   taskbarWin.showInactive();
 
   taskbarWin.on('close', (e) => {
-    e.preventDefault();
-    app.quit();
+    if (!isQuitting) {
+      e.preventDefault();
+      app.quit();
+    }
   });
 
   taskbarWin.on('minimize', () => {
@@ -148,6 +156,11 @@ function createWindow() {
     win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
   }
 
+  win.webContents.on('render-process-gone', (_e, details) => {
+    console.error('[electron] renderer crashed:', details.reason, details.exitCode);
+    app.quit();
+  });
+
   win.webContents.on('did-finish-load', () => {
     win.show();
     win.focus();
@@ -164,12 +177,25 @@ function createWindow() {
   });
 }
 
+app.on('second-instance', () => {
+  if (win) {
+    if (!win.isVisible()) win.show();
+    win.setFocusable(true);
+    win.focus();
+    setTimeout(() => {
+      if (win) win.setFocusable(false);
+    }, 200);
+  }
+});
+
 app.whenReady().then(async () => {
   ipcMain.on('set-focusable', (_event, focusable) => {
     if (!win) return;
     win.setFocusable(focusable);
     if (focusable) {
-      win.focus();
+      setTimeout(() => {
+        if (win) win.focus();
+      }, 50);
     } else {
       win.setAlwaysOnTop(true, 'screen-saver', 1);
     }
@@ -198,19 +224,15 @@ app.whenReady().then(async () => {
     }
   }
 
-  startKeyServer();
   createTray();
   createTaskbarWindow();
   createWindow();
+  startKeyServer();
 });
 
 app.on('before-quit', () => {
+  isQuitting = true;
   stopKeyServer();
-  if (taskbarWin) {
-    taskbarWin.removeAllListeners('close');
-    taskbarWin.close();
-    taskbarWin = null;
-  }
 });
 
 app.on('window-all-closed', () => {

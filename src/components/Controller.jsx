@@ -196,7 +196,7 @@ export default function Controller({ activeButtons, onButtonDown, onButtonUp, co
     <div className="controller-wrapper">
       <div className="controller-container" ref={containerRef}>
         <img
-          src="/left-controller.png?v=4"
+          src="./left-controller.png?v=4"
           alt="Typhoon Left Controller"
           className="controller-image"
           draggable={false}

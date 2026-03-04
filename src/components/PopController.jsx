@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import './PopController.css';
 
-const IMG_SRC = '/pop-controller.png?v=1';
+const IMG_SRC = './pop-controller.png?v=1';
 
 const STORAGE_KEY = 'typhoon-pop-config-v1';
 
