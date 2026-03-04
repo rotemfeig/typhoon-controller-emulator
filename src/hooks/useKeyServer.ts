@@ -1,12 +1,15 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
+import { WS_URL, RECONNECT_MS } from '../constants';
 
-const WS_URL = 'ws://localhost:9876';
-const RECONNECT_MS = 2000;
+interface UseKeyServerReturn {
+  connected: boolean;
+  sendKey: (type: string, key: string) => void;
+}
 
-export default function useKeyServer() {
+export default function useKeyServer(): UseKeyServerReturn {
   const [connected, setConnected] = useState(false);
-  const wsRef = useRef(null);
-  const reconnectTimer = useRef(null);
+  const wsRef = useRef<WebSocket | null>(null);
+  const reconnectTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const connect = useCallback(() => {
     if (wsRef.current?.readyState === WebSocket.OPEN ||
@@ -25,7 +28,7 @@ export default function useKeyServer() {
       if (wsRef.current !== ws) return;
       setConnected(false);
       wsRef.current = null;
-      reconnectTimer.current = setTimeout(connect, RECONNECT_MS);
+      reconnectTimer.current = setTimeout(connect, RECONNECT_MS) as ReturnType<typeof setTimeout>;
     };
 
     ws.onerror = () => {
@@ -43,7 +46,7 @@ export default function useKeyServer() {
     };
   }, [connect]);
 
-  const sendKey = useCallback((type, key) => {
+  const sendKey = useCallback((type: string, key: string) => {
     const ws = wsRef.current;
     if (ws?.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ type, key }));

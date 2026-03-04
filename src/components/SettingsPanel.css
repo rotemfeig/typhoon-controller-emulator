@@ -22,7 +22,7 @@
   max-width: 92vw;
   max-height: 80vh;
   background: linear-gradient(165deg, #141428 0%, #1a1a30 50%, #12122a 100%);
-  border: 1px solid rgba(100, 180, 255, 0.15);
+  border: 1px solid rgba(var(--color-accent-blue), 0.15);
   border-radius: 16px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(100, 150, 255, 0.05);
   display: flex;
@@ -46,7 +46,7 @@
 }
 
 .settings-title {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: 0.9rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -70,7 +70,7 @@
 
 .settings-close:hover {
   border-color: rgba(255, 100, 80, 0.4);
-  background: rgba(255, 80, 50, 0.1);
+  background: rgba(var(--color-destructive), 0.1);
   color: rgba(255, 150, 120, 0.9);
 }
 
@@ -83,7 +83,7 @@
 }
 
 .settings-tab {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: 0.6rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -113,11 +113,11 @@
 }
 
 .settings-tab.active {
-  color: rgba(140, 200, 255, 0.95);
+  color: rgba(var(--color-accent-blue), 0.95);
 }
 
 .settings-tab.active::after {
-  background: rgba(100, 180, 255, 0.7);
+  background: rgba(var(--color-accent-blue), 0.7);
 }
 
 /* ── Body ── */
@@ -161,7 +161,7 @@
 }
 
 .settings-toggle-btn {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: 0.55rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -176,12 +176,12 @@
 }
 
 .settings-toggle-btn:hover {
-  border-color: rgba(100, 180, 255, 0.3);
-  background: rgba(100, 180, 255, 0.06);
+  border-color: rgba(var(--color-accent-blue), 0.3);
+  background: rgba(var(--color-accent-blue), 0.06);
 }
 
 .settings-reset-btn {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: 0.55rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -189,14 +189,14 @@
   padding: 5px 12px;
   border-radius: 6px;
   border: 1px solid rgba(255, 120, 80, 0.35);
-  background: rgba(255, 80, 50, 0.08);
+  background: rgba(var(--color-destructive), 0.08);
   color: rgba(255, 150, 120, 0.7);
   cursor: pointer;
   transition: all 0.15s;
 }
 
 .settings-reset-btn:hover {
-  background: rgba(255, 80, 50, 0.18);
+  background: rgba(var(--color-destructive), 0.18);
   border-color: rgba(255, 120, 80, 0.6);
   color: rgba(255, 180, 160, 1);
 }
@@ -209,7 +209,7 @@
 }
 
 .settings-section-title {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -268,22 +268,22 @@
 }
 
 .ctrl-visibility-switch.on {
-  border-color: rgba(80, 200, 120, 0.5);
-  background: rgba(80, 200, 120, 0.2);
+  border-color: rgba(var(--color-success), 0.5);
+  background: rgba(var(--color-success), 0.2);
 }
 
 .ctrl-visibility-switch.on .ctrl-visibility-knob {
   left: 20px;
-  background: rgba(120, 230, 160, 0.95);
-  box-shadow: 0 0 6px rgba(80, 200, 120, 0.3);
+  background: rgba(var(--color-success), 0.95);
+  box-shadow: 0 0 6px rgba(var(--color-success), 0.3);
 }
 
 .ctrl-visibility-switch:hover {
-  border-color: rgba(100, 180, 255, 0.3);
+  border-color: rgba(var(--color-accent-blue), 0.3);
 }
 
 .ctrl-visibility-switch.on:hover {
-  border-color: rgba(80, 200, 120, 0.7);
+  border-color: rgba(var(--color-success), 0.7);
 }
 
 /* ── Keybinds Tab ── */
@@ -296,15 +296,15 @@
 }
 
 .keybind-group-title {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: 0.55rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(140, 200, 255, 0.7);
+  color: rgba(var(--color-accent-blue), 0.7);
   margin: 0 0 8px;
   padding-bottom: 6px;
-  border-bottom: 1px solid rgba(100, 180, 255, 0.12);
+  border-bottom: 1px solid rgba(var(--color-accent-blue), 0.12);
 }
 
 .keybind-list {
@@ -322,7 +322,7 @@
 }
 
 .keybind-col-label {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: 0.5rem;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -364,8 +364,8 @@
 }
 
 .keybind-key:hover {
-  border-color: rgba(100, 180, 255, 0.3);
-  background: rgba(100, 180, 255, 0.06);
+  border-color: rgba(var(--color-accent-blue), 0.3);
+  background: rgba(var(--color-accent-blue), 0.06);
 }
 
 .keybind-key.listening {
@@ -385,7 +385,7 @@
   height: 24px;
   border-radius: 6px;
   border: 1px solid rgba(255, 100, 80, 0.2);
-  background: rgba(255, 80, 50, 0.06);
+  background: rgba(var(--color-destructive), 0.06);
   color: rgba(255, 120, 100, 0.6);
   font-size: 0.85rem;
   cursor: pointer;
@@ -398,7 +398,7 @@
 
 .keybind-clear:hover {
   border-color: rgba(255, 100, 80, 0.5);
-  background: rgba(255, 80, 50, 0.15);
+  background: rgba(var(--color-destructive), 0.15);
   color: rgba(255, 150, 130, 1);
 }
 
@@ -449,7 +449,7 @@
   width: 320px;
   max-width: 88vw;
   background: linear-gradient(165deg, #141428 0%, #1a1a30 50%, #12122a 100%);
-  border: 1px solid rgba(100, 180, 255, 0.15);
+  border: 1px solid rgba(var(--color-accent-blue), 0.15);
   border-radius: 14px;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 30px rgba(100, 150, 255, 0.05);
   padding: 24px;
@@ -458,7 +458,7 @@
 }
 
 .confirm-message {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: 0.85rem;
   color: rgba(200, 210, 240, 0.95);
   margin: 0 0 6px;
@@ -536,12 +536,12 @@
 }
 
 .data-section-title {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: 0.52rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(140, 200, 255, 0.65);
+  color: rgba(var(--color-accent-blue), 0.65);
   margin: 0 0 4px;
 }
 
@@ -581,17 +581,17 @@
   gap: 4px;
   padding: 2px 7px;
   border-radius: 4px;
-  background: rgba(100, 180, 255, 0.06);
-  border: 1px solid rgba(100, 180, 255, 0.1);
+  background: rgba(var(--color-accent-blue), 0.06);
+  border: 1px solid rgba(var(--color-accent-blue), 0.1);
 }
 
 .data-val-label {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: 0.42rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(140, 200, 255, 0.5);
+  color: rgba(var(--color-accent-blue), 0.5);
 }
 
 .data-val-num {
@@ -606,13 +606,13 @@
 }
 
 .data-val-chip.clickable:hover {
-  background: rgba(100, 180, 255, 0.12);
-  border-color: rgba(100, 180, 255, 0.25);
+  background: rgba(var(--color-accent-blue), 0.12);
+  border-color: rgba(var(--color-accent-blue), 0.25);
 }
 
 .data-val-chip.editing {
-  background: rgba(100, 180, 255, 0.1);
-  border-color: rgba(100, 180, 255, 0.35);
+  background: rgba(var(--color-accent-blue), 0.1);
+  border-color: rgba(var(--color-accent-blue), 0.35);
 }
 
 .data-val-input {
@@ -642,33 +642,33 @@
   font-family: 'Inter', monospace;
   font-size: 0.65rem;
   color: rgba(255, 255, 255, 0.7);
-  background: rgba(100, 180, 255, 0.06);
-  border: 1px solid rgba(100, 180, 255, 0.1);
+  background: rgba(var(--color-accent-blue), 0.06);
+  border: 1px solid rgba(var(--color-accent-blue), 0.1);
   padding: 2px 8px;
   border-radius: 4px;
   margin-left: auto;
 }
 
 .data-card-mode {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: 0.45rem;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: rgba(140, 200, 255, 0.5);
+  color: rgba(var(--color-accent-blue), 0.5);
   text-transform: uppercase;
 }
 
 .data-copy-btn {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-display);
   font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 9px 20px;
   border-radius: 8px;
-  border: 1px solid rgba(100, 180, 255, 0.25);
-  background: rgba(100, 180, 255, 0.08);
-  color: rgba(140, 200, 255, 0.85);
+  border: 1px solid rgba(var(--color-accent-blue), 0.25);
+  background: rgba(var(--color-accent-blue), 0.08);
+  color: rgba(var(--color-accent-blue), 0.85);
   cursor: pointer;
   transition: all 0.2s;
   margin-top: 4px;
@@ -676,15 +676,15 @@
 }
 
 .data-copy-btn:hover {
-  border-color: rgba(100, 180, 255, 0.5);
-  background: rgba(100, 180, 255, 0.15);
+  border-color: rgba(var(--color-accent-blue), 0.5);
+  background: rgba(var(--color-accent-blue), 0.15);
   color: rgba(180, 220, 255, 1);
 }
 
 .data-copy-btn.copied {
-  border-color: rgba(80, 200, 120, 0.5);
-  background: rgba(80, 200, 120, 0.12);
-  color: rgba(120, 230, 160, 0.95);
+  border-color: rgba(var(--color-success), 0.5);
+  background: rgba(var(--color-success), 0.12);
+  color: rgba(var(--color-success), 0.95);
 }
 
 /* ── Responsive ── */

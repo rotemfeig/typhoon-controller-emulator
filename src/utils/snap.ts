@@ -1,8 +1,15 @@
-const SNAP_THRESHOLD = 2.5;
+import { SNAP_THRESHOLD } from '../constants';
+import { PositionConfig, SnapResult, SnapGuide } from '../types';
 
-export function calcSnaps(dragKey, positions, containerRect) {
+interface SnapCandidate {
+  dist: number;
+  snap: number;
+  guide: SnapGuide;
+}
+
+export function calcSnaps(dragKey: string, positions: PositionConfig, containerRect: { width: number; height: number }): SnapResult {
   const item = positions[dragKey];
-  if (!item) return { snappedTop: item?.top, snappedLeft: item?.left, guides: [] };
+  if (!item) return { snappedTop: 0, snappedLeft: 0, guides: [] };
 
   const w = item.size ?? item.width ?? 0;
   const h = item.size != null
@@ -12,18 +19,18 @@ export function calcSnaps(dragKey, positions, containerRect) {
   const cx = item.left + w / 2;
   const cy = item.top + h / 2;
 
-  let bestX = null;
-  let bestY = null;
+  let bestX: SnapCandidate | null = null;
+  let bestY: SnapCandidate | null = null;
 
-  const tryX = (dist, snapLeft, guidePos) => {
+  const tryX = (dist: number, snapLeft: number, guidePos: number) => {
     if (Math.abs(dist) < SNAP_THRESHOLD && (!bestX || Math.abs(dist) < Math.abs(bestX.dist))) {
-      bestX = { dist, snapLeft, guide: { type: 'vertical', pos: guidePos } };
+      bestX = { dist, snap: snapLeft, guide: { type: 'vertical', pos: guidePos } };
     }
   };
 
-  const tryY = (dist, snapTop, guidePos) => {
+  const tryY = (dist: number, snapTop: number, guidePos: number) => {
     if (Math.abs(dist) < SNAP_THRESHOLD && (!bestY || Math.abs(dist) < Math.abs(bestY.dist))) {
-      bestY = { dist, snapTop, guide: { type: 'horizontal', pos: guidePos } };
+      bestY = { dist, snap: snapTop, guide: { type: 'horizontal', pos: guidePos } };
     }
   };
 
@@ -52,13 +59,15 @@ export function calcSnaps(dragKey, positions, containerRect) {
     tryY((item.top + h) - (other.top + oh), other.top + oh - h, other.top + oh);
   }
 
-  const guides = [];
-  if (bestX) guides.push(bestX.guide);
-  if (bestY) guides.push(bestY.guide);
+  const guides: SnapGuide[] = [];
+  const finalX = bestX as SnapCandidate | null;
+  const finalY = bestY as SnapCandidate | null;
+  if (finalX) guides.push(finalX.guide);
+  if (finalY) guides.push(finalY.guide);
 
   return {
-    snappedLeft: bestX ? bestX.snapLeft : item.left,
-    snappedTop: bestY ? bestY.snapTop : item.top,
+    snappedLeft: finalX ? finalX.snap : item.left,
+    snappedTop: finalY ? finalY.snap : item.top,
     guides,
   };
 }

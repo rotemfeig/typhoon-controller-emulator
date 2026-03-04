@@ -1,5 +1,20 @@
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, ReactNode } from 'react';
+import { KeybindMap, LayoutConfig, VisibilityConfig } from '../types';
 import './SettingsPanel.css';
+
+interface SettingsPanelProps {
+  isOpen: boolean;
+  onClose: () => void;
+  configMode: boolean;
+  onEnterConfig: () => void;
+  onResetLayout: () => void;
+  visibility: VisibilityConfig;
+  onToggleVisibility: (key: string) => void;
+  keybinds: KeybindMap;
+  onKeybindsChange: (keybinds: KeybindMap) => void;
+  layout: LayoutConfig;
+  onLayoutChange: (updater: (prev: LayoutConfig) => LayoutConfig) => void;
+}
 
 const BTN_CONFIG_KEYS = [
   { storageKey: 'typhoon-btn-config-v4', label: 'Left Controller Buttons' },
@@ -54,14 +69,14 @@ const KEYBIND_GROUPS = [
   },
 ];
 
-function formatKey(key) {
+function formatKey(key: string | undefined): string {
   if (!key) return '';
   if (key === ' ') return 'Space';
   if (key.length === 1) return key.toUpperCase();
   return key;
 }
 
-const CONTROLLERS = [
+const CONTROLLERS: { key: keyof VisibilityConfig; label: string }[] = [
   { key: 'pop', label: 'Pop Controller' },
   { key: 'left', label: 'Left Controller' },
   { key: 'right', label: 'Right Controller' },
@@ -78,11 +93,11 @@ function loadBtnConfigs() {
   });
 }
 
-function round2(v) {
-  return typeof v === 'number' ? Math.round(v * 100) / 100 : v;
+function round2(v: number): number {
+  return Math.round(v * 100) / 100;
 }
 
-function buildExportData(layout, btnGroups, keybinds, visibility) {
+function buildExportData(layout: LayoutConfig, btnGroups: BtnGroup[], keybinds: KeybindMap, visibility: VisibilityConfig) {
   return {
     controllers: Object.fromEntries(
       Object.entries(layout || {}).map(([k, v]) => [
@@ -109,11 +124,24 @@ function buildExportData(layout, btnGroups, keybinds, visibility) {
   };
 }
 
-function LayoutDataTab({ layout, onLayoutChange, keybinds, visibility }) {
-  const [btnGroups, setBtnGroups] = useState(loadBtnConfigs);
+interface BtnGroup {
+  storageKey: string;
+  label: string;
+  config: Record<string, Record<string, number>>;
+}
+
+interface LayoutDataTabProps {
+  layout: LayoutConfig;
+  onLayoutChange: SettingsPanelProps['onLayoutChange'];
+  keybinds: KeybindMap;
+  visibility: VisibilityConfig;
+}
+
+function LayoutDataTab({ layout, onLayoutChange, keybinds, visibility }: LayoutDataTabProps) {
+  const [btnGroups, setBtnGroups] = useState<BtnGroup[]>(loadBtnConfigs);
   const [copied, setCopied] = useState(false);
 
-  const handleCtrlChange = useCallback((ctrl, prop, raw) => {
+  const handleCtrlChange = useCallback((ctrl: string, prop: string, raw: string) => {
     const value = parseFloat(raw);
     if (!Number.isFinite(value)) return;
     onLayoutChange((prev) => ({
@@ -122,7 +150,7 @@ function LayoutDataTab({ layout, onLayoutChange, keybinds, visibility }) {
     }));
   }, [onLayoutChange]);
 
-  const handleBtnChange = useCallback((groupIdx, btnName, prop, raw) => {
+  const handleBtnChange = useCallback((groupIdx: number, btnName: string, prop: string, raw: string) => {
     const value = parseFloat(raw);
     if (!Number.isFinite(value)) return;
     setBtnGroups((prev) => {
@@ -144,7 +172,10 @@ function LayoutDataTab({ layout, onLayoutChange, keybinds, visibility }) {
 
   const handleCopy = () => {
     navigator.clipboard.writeText(JSON.stringify(allData, null, 2))
-      .then(() => setCopied(true))
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      })
       .catch(() => {});
   };
 
@@ -179,7 +210,7 @@ function LayoutDataTab({ layout, onLayoutChange, keybinds, visibility }) {
                   <EditableValue
                     key={f.prop}
                     label={f.label}
-                    value={round2(pos[f.prop])}
+                    value={round2((pos as unknown as Record<string, number>)[f.prop])}
                     step={f.step}
                     onChange={(v) => handleCtrlChange(name, f.prop, v)}
                   />
@@ -230,7 +261,7 @@ function LayoutDataTab({ layout, onLayoutChange, keybinds, visibility }) {
   );
 }
 
-function DataSection({ title, children }) {
+function DataSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="data-section">
       <h4 className="data-section-title">{title}</h4>
@@ -239,7 +270,14 @@ function DataSection({ title, children }) {
   );
 }
 
-function EditableValue({ label, value, step, onChange }) {
+interface EditableValueProps {
+  label: string;
+  value: number;
+  step: number;
+  onChange: (v: string) => void;
+}
+
+function EditableValue({ label, value, step, onChange }: EditableValueProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(value));
 
@@ -293,19 +331,19 @@ export default function SettingsPanel({
   onKeybindsChange,
   layout,
   onLayoutChange,
-}) {
+}: SettingsPanelProps) {
   const [tab, setTab] = useState('configure');
-  const [listening, setListening] = useState(null);
+  const [listening, setListening] = useState<string | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
-  const handleKeyCapture = useCallback((e) => {
+  const handleKeyCapture = useCallback((e: KeyboardEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (e.key === 'Escape') {
       setListening(null);
       return;
     }
-    if (onKeybindsChange) {
+    if (onKeybindsChange && listening !== null) {
       onKeybindsChange({
         ...keybinds,
         [listening]: { key: e.key, mode: keybinds[listening]?.mode || 'press' },

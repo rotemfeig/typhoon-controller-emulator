@@ -130,9 +130,12 @@ function createTaskbarWindow() {
 }
 
 function createWindow() {
+  const { screen } = require('electron');
+  const { width: screenW, height: screenH } = screen.getPrimaryDisplay().workAreaSize;
+
   win = new BrowserWindow({
-    width: 1400,
-    height: 900,
+    width: Math.min(1400, screenW),
+    height: Math.min(900, screenH),
     show: false,
     frame: false,
     alwaysOnTop: true,

@@ -1,52 +1,10 @@
-import { keyboard, Key } from '@nut-tree-fork/nut-js';
+import { createRequire } from 'node:module';
 import { WebSocketServer } from 'ws';
 
+const require = createRequire(import.meta.url);
+const { resolveKey, pressKey, releaseKey } = require('./win-input.cjs');
+
 const PORT = 9876;
-
-keyboard.config.autoDelayMs = 0;
-
-const BROWSER_TO_NUT = {
-  a: Key.A, b: Key.B, c: Key.C, d: Key.D, e: Key.E,
-  f: Key.F, g: Key.G, h: Key.H, i: Key.I, j: Key.J,
-  k: Key.K, l: Key.L, m: Key.M, n: Key.N, o: Key.O,
-  p: Key.P, q: Key.Q, r: Key.R, s: Key.S, t: Key.T,
-  u: Key.U, v: Key.V, w: Key.W, x: Key.X, y: Key.Y,
-  z: Key.Z,
-  '0': Key.Num0, '1': Key.Num1, '2': Key.Num2, '3': Key.Num3,
-  '4': Key.Num4, '5': Key.Num5, '6': Key.Num6, '7': Key.Num7,
-  '8': Key.Num8, '9': Key.Num9,
-  ' ': Key.Space,
-  enter: Key.Return,
-  tab: Key.Tab,
-  escape: Key.Escape,
-  backspace: Key.Backspace,
-  delete: Key.Delete,
-  arrowup: Key.Up,
-  arrowdown: Key.Down,
-  arrowleft: Key.Left,
-  arrowright: Key.Right,
-  shift: Key.LeftShift,
-  control: Key.LeftControl,
-  alt: Key.LeftAlt,
-  meta: Key.LeftSuper,
-  capslock: Key.CapsLock,
-  f1: Key.F1, f2: Key.F2, f3: Key.F3, f4: Key.F4,
-  f5: Key.F5, f6: Key.F6, f7: Key.F7, f8: Key.F8,
-  f9: Key.F9, f10: Key.F10, f11: Key.F11, f12: Key.F12,
-  home: Key.Home, end: Key.End,
-  pageup: Key.PageUp, pagedown: Key.PageDown,
-  insert: Key.Insert,
-  '-': Key.Minus, '=': Key.Equal,
-  '[': Key.LeftBracket, ']': Key.RightBracket,
-  '\\': Key.Backslash, ';': Key.Semicolon,
-  "'": Key.Quote, ',': Key.Comma, '.': Key.Period,
-  '/': Key.Slash, '`': Key.Grave,
-};
-
-function resolveKey(browserKey) {
-  if (!browserKey) return null;
-  return BROWSER_TO_NUT[browserKey.toLowerCase()] ?? null;
-}
 
 const wss = new WebSocketServer({ port: PORT });
 
@@ -62,28 +20,28 @@ wss.on('listening', () => {
   console.log(`[key-server] listening on ws://localhost:${PORT}`);
 });
 
-const REPEAT_INTERVAL_MS = 30;
+const REPEAT_INTERVAL_MS = 5;
 
 wss.on('connection', (ws) => {
   console.log('[key-server] client connected');
 
-  const heldKeys = new Set();
-  const repeatingKeys = new Map();
+  const heldKeys = new Map();     // browserKey → { scan, extended }
+  const repeatingKeys = new Map(); // browserKey → timeoutId
 
   function stopRepeat(browserKey) {
     const id = repeatingKeys.get(browserKey);
     if (id != null) {
-      clearInterval(id);
+      clearTimeout(id);
       repeatingKeys.delete(browserKey);
     }
   }
 
   function stopAllRepeats() {
-    for (const [, id] of repeatingKeys) clearInterval(id);
+    for (const [, id] of repeatingKeys) clearTimeout(id);
     repeatingKeys.clear();
   }
 
-  ws.on('message', async (raw) => {
+  ws.on('message', (raw) => {
     let msg;
     try {
       msg = JSON.parse(raw.toString());
@@ -93,38 +51,46 @@ wss.on('connection', (ws) => {
 
     if (msg.type === 'ping') return;
 
-    const nutKey = resolveKey(msg.key);
-    if (nutKey === null) {
+    const key = resolveKey(msg.key);
+    if (key === null) {
       console.warn(`[key-server] unmapped key: "${msg.key}"`);
       return;
     }
 
     try {
       if (msg.type === 'keydown') {
-        if (!heldKeys.has(nutKey)) {
-          heldKeys.add(nutKey);
-          await keyboard.pressKey(nutKey);
+        if (!heldKeys.has(msg.key)) {
+          heldKeys.set(msg.key, key);
+          pressKey(key);
         }
       } else if (msg.type === 'keyup') {
-        if (heldKeys.has(nutKey)) {
-          heldKeys.delete(nutKey);
-          await keyboard.releaseKey(nutKey);
+        if (heldKeys.has(msg.key)) {
+          heldKeys.delete(msg.key);
+          releaseKey(key);
         }
       } else if (msg.type === 'repeat_start') {
         if (repeatingKeys.has(msg.key)) return;
-        heldKeys.add(nutKey);
-        await keyboard.pressKey(nutKey);
-        repeatingKeys.set(msg.key, setInterval(async () => {
+        heldKeys.set(msg.key, key);
+        pressKey(key);
+        const bk = msg.key;
+        const tap = () => {
+          if (!repeatingKeys.has(bk)) return;
           try {
-            await keyboard.releaseKey(nutKey);
-            await keyboard.pressKey(nutKey);
-          } catch { /* ignore */ }
-        }, REPEAT_INTERVAL_MS));
+            releaseKey(key);
+            pressKey(key);
+          } catch (e) {
+            console.error('[key-server] repeat error:', e.message);
+          }
+          if (repeatingKeys.has(bk)) {
+            repeatingKeys.set(bk, setTimeout(tap, REPEAT_INTERVAL_MS));
+          }
+        };
+        repeatingKeys.set(bk, setTimeout(tap, REPEAT_INTERVAL_MS));
       } else if (msg.type === 'repeat_stop') {
         stopRepeat(msg.key);
-        if (heldKeys.has(nutKey)) {
-          heldKeys.delete(nutKey);
-          await keyboard.releaseKey(nutKey);
+        if (heldKeys.has(msg.key)) {
+          heldKeys.delete(msg.key);
+          releaseKey(key);
         }
       }
     } catch (err) {
@@ -132,24 +98,24 @@ wss.on('connection', (ws) => {
     }
   });
 
-  ws.on('close', async () => {
+  ws.on('close', () => {
     stopAllRepeats();
     console.log(`[key-server] client disconnected — releasing ${heldKeys.size} held keys`);
-    for (const k of heldKeys) {
-      try { await keyboard.releaseKey(k); } catch { /* ignore */ }
+    for (const [, k] of heldKeys) {
+      try { releaseKey(k); } catch { /* ignore */ }
     }
     heldKeys.clear();
   });
 });
 
-async function releaseAllKeys() {
+function releaseAllKeys() {
   for (const client of wss.clients) {
     client.close();
   }
 }
 
-process.on('SIGINT', async () => {
-  await releaseAllKeys();
+process.on('SIGINT', () => {
+  releaseAllKeys();
   wss.close();
   process.exit(0);
 });

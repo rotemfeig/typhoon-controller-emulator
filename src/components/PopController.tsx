@@ -1,9 +1,36 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, ReactNode } from 'react';
+import type React from 'react';
+import { STORAGE_KEY_POP, LEVER_RETURN_MS, DRAG_DEAD_ZONE, DRAG_FULL_PX, JOYSTICK_DEAD_ZONE } from '../constants';
+import { ControllerProps } from '../types';
+import useControllerConfig from '../hooks/useControllerConfig';
+import useControllerDrag from '../hooks/useControllerDrag';
+import useButtonHandlers from '../hooks/useButtonHandlers';
 import './PopController.css';
 
-const IMG_SRC = './pop-controller.png?v=1';
+interface ButtonHandlerProps {
+  onButtonDown: (name: string) => void;
+  onButtonUp: (name: string) => void;
+  disabled: boolean;
+}
 
-const STORAGE_KEY = 'typhoon-pop-config-v1';
+interface PopLeverProps extends ButtonHandlerProps {
+  btnUp?: string;
+  btnDown?: string;
+  activeButtons: Set<string>;
+}
+
+interface PopToggleSwitchProps extends ButtonHandlerProps {
+  name: string;
+  isActive: boolean;
+}
+
+interface PopButtonProps extends ButtonHandlerProps {
+  name: string;
+  label: string;
+  className: string;
+  isActive: boolean;
+  children?: ReactNode;
+}
 
 const DEFAULTS = {
   led:    { top: 6.653332461598456, left: 69.66202587921016, size: 4, rotate: 0 },
@@ -20,83 +47,17 @@ const DEFAULTS = {
 
 const POP_DPAD_DIRS = ['up', 'down', 'left', 'right'];
 
-function loadConfig() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      const merged = structuredClone(DEFAULTS);
-      for (const key of Object.keys(merged)) {
-        if (parsed[key]) merged[key] = { ...merged[key], ...parsed[key] };
-      }
-      return merged;
-    }
-  } catch { /* ignore */ }
-  return structuredClone(DEFAULTS);
-}
-
-function saveConfig(config) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-}
-
-function useConfigReload(setConfig) {
-  useEffect(() => {
-    const handler = (e) => {
-      if (e.detail?.key === STORAGE_KEY) setConfig(loadConfig());
-    };
-    window.addEventListener('btn-config-update', handler);
-    return () => window.removeEventListener('btn-config-update', handler);
-  }, [setConfig]);
-}
-
-function useButtonHandlers(buttonName, onButtonDown, onButtonUp, disabled) {
-  const pressed = useRef(false);
-
-  const down = useCallback(
-    (e) => {
-      if (disabled) return;
-      e.preventDefault();
-      if (!pressed.current) {
-        pressed.current = true;
-        onButtonDown(buttonName);
-      }
-    },
-    [buttonName, onButtonDown, disabled]
-  );
-
-  const up = useCallback(
-    (e) => {
-      if (disabled) return;
-      e.preventDefault();
-      if (pressed.current) {
-        pressed.current = false;
-        onButtonUp(buttonName);
-      }
-    },
-    [buttonName, onButtonUp, disabled]
-  );
-
-  return {
-    onMouseDown: down,
-    onMouseUp: up,
-    onMouseLeave: up,
-    onTouchStart: down,
-    onTouchEnd: up,
-    onTouchCancel: up,
-  };
-}
-
-const LEVER_RETURN_MS = 200;
-
-function PopLever({ btnUp = 'p-lever-up', btnDown = 'p-lever-down', activeButtons, onButtonDown, onButtonUp, disabled }) {
-  const [position, setPosition] = useState('center');
-  const returnTimer = useRef(null);
+function PopLever({ btnUp = 'p-lever-up', btnDown = 'p-lever-down', activeButtons, onButtonDown, onButtonUp, disabled }: PopLeverProps) {
+  const [position, setPosition] = useState<'center' | 'up' | 'down'>('center');
+  const returnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => { if (returnTimer.current) clearTimeout(returnTimer.current); };
   }, []);
 
-  const handleClick = useCallback((zone) => (e) => {
+  const positionRef = useRef<'center' | 'up' | 'down'>('center');
+
+  const handleClick = useCallback((zone: string) => (e: React.MouseEvent | React.TouchEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (disabled) return;
@@ -109,15 +70,17 @@ function PopLever({ btnUp = 'p-lever-up', btnDown = 'p-lever-down', activeButton
     const dir = zone === 'up' ? 'up' : 'down';
     const btn = dir === 'up' ? btnUp : btnDown;
 
-    setPosition((prev) => {
-      if (prev === 'up') onButtonUp(btnUp);
-      else if (prev === 'down') onButtonUp(btnDown);
-      return dir;
-    });
+    const prev = positionRef.current;
+    if (prev === 'up') onButtonUp(btnUp);
+    else if (prev === 'down') onButtonUp(btnDown);
+
+    positionRef.current = dir;
+    setPosition(dir);
     onButtonDown(btn);
 
     returnTimer.current = setTimeout(() => {
       returnTimer.current = null;
+      positionRef.current = 'center';
       setPosition('center');
       onButtonUp(btn);
     }, LEVER_RETURN_MS);
@@ -145,29 +108,26 @@ function PopLever({ btnUp = 'p-lever-up', btnDown = 'p-lever-down', activeButton
   );
 }
 
-const DRAG_DEAD_ZONE = 0.2;
-const DRAG_FULL_PX = 30;
-
-function PopDragLever({ onButtonDown, onButtonUp, disabled }) {
-  const trackRef = useRef(null);
+function PopDragLever({ onButtonDown, onButtonUp, disabled }: ButtonHandlerProps) {
+  const trackRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const grabOrigin = useRef({ x: 0, y: 0 });
-  const heldDir = useRef(null);
+  const heldDir = useRef<string | null>(null);
   const [dragPos, setDragPos] = useState(0);
 
-  const getPointer = (e) => {
-    if (e.touches?.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    return { x: e.clientX, y: e.clientY };
+  const getPointer = (e: React.MouseEvent | React.TouchEvent | MouseEvent | TouchEvent): { x: number; y: number } => {
+    if ('touches' in e && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    return { x: (e as MouseEvent | React.MouseEvent).clientX, y: (e as MouseEvent | React.MouseEvent).clientY };
   };
 
-  const updateDir = useCallback((newDir) => {
+  const updateDir = useCallback((newDir: string | null) => {
     if (heldDir.current === newDir) return;
     if (heldDir.current) onButtonUp(heldDir.current);
     if (newDir) onButtonDown(newDir);
     heldDir.current = newDir;
   }, [onButtonDown, onButtonUp]);
 
-  const processDelta = useCallback((px, py) => {
+  const processDelta = useCallback((px: number, py: number) => {
     const el = trackRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -183,7 +143,7 @@ function PopDragLever({ onButtonDown, onButtonUp, disabled }) {
     else updateDir(null);
   }, [updateDir]);
 
-  const handleStart = useCallback((e) => {
+  const handleStart = useCallback((e: React.MouseEvent | React.TouchEvent) => {
     if (disabled) return;
     e.preventDefault();
     e.stopPropagation();
@@ -194,11 +154,13 @@ function PopDragLever({ onButtonDown, onButtonUp, disabled }) {
   }, [disabled]);
 
   useEffect(() => {
-    const onMove = (e) => {
+    const onMove = (e: MouseEvent | TouchEvent) => {
       if (!dragging.current) return;
       e.preventDefault();
-      const { x, y } = getPointer(e);
-      processDelta(x, y);
+      const ptr = 'touches' in e && e.touches.length > 0
+        ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+        : { x: (e as MouseEvent).clientX, y: (e as MouseEvent).clientY };
+      processDelta(ptr.x, ptr.y);
     };
     const onEnd = () => {
       if (!dragging.current) return;
@@ -245,9 +207,7 @@ function PopDragLever({ onButtonDown, onButtonUp, disabled }) {
   );
 }
 
-const JOYSTICK_DEAD_ZONE = 0.2;
-
-function getDirections(angle, dist) {
+function getDirections(angle: number, dist: number): string[] {
   if (dist < JOYSTICK_DEAD_ZONE) return [];
   const deg = ((angle * 180) / Math.PI + 360) % 360;
   if (deg >= 247.5 && deg < 292.5) return ['p-joy-up'];
@@ -260,19 +220,19 @@ function getDirections(angle, dist) {
   return ['p-joy-left', 'p-joy-up'];
 }
 
-function PopJoystick({ onButtonDown, onButtonUp, disabled }) {
-  const trackRef = useRef(null);
+function PopJoystick({ onButtonDown, onButtonUp, disabled }: ButtonHandlerProps) {
+  const trackRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
-  const heldDirs = useRef(new Set());
+  const heldDirs = useRef(new Set<string>());
   const [knobPos, setKnobPos] = useState({ x: 0, y: 0 });
 
-  const getPointer = (e) => {
-    if (e.touches?.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    return { x: e.clientX, y: e.clientY };
+  const getPointer = (e: React.MouseEvent | React.TouchEvent): { x: number; y: number } => {
+    if ('touches' in e && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    return { x: (e as React.MouseEvent).clientX, y: (e as React.MouseEvent).clientY };
   };
 
-  const updateDirs = useCallback((newDirs) => {
-    const newSet = new Set(newDirs);
+  const updateDirs = useCallback((newDirs: string[]) => {
+    const newSet = new Set<string>(newDirs);
     for (const dir of heldDirs.current) {
       if (!newSet.has(dir)) onButtonUp(dir);
     }
@@ -282,7 +242,7 @@ function PopJoystick({ onButtonDown, onButtonUp, disabled }) {
     heldDirs.current = newSet;
   }, [onButtonDown, onButtonUp]);
 
-  const processPosition = useCallback((px, py) => {
+  const processPosition = useCallback((px: number, py: number) => {
     const track = trackRef.current;
     if (!track) return;
     const rect = track.getBoundingClientRect();
@@ -299,7 +259,7 @@ function PopJoystick({ onButtonDown, onButtonUp, disabled }) {
     updateDirs(getDirections(angle, clampedDist));
   }, [updateDirs]);
 
-  const handleStart = useCallback((e) => {
+  const handleStart = useCallback((e: React.MouseEvent | React.TouchEvent) => {
     if (disabled) return;
     e.preventDefault();
     e.stopPropagation();
@@ -309,11 +269,13 @@ function PopJoystick({ onButtonDown, onButtonUp, disabled }) {
   }, [disabled, processPosition]);
 
   useEffect(() => {
-    const onMove = (e) => {
+    const onMove = (e: MouseEvent | TouchEvent) => {
       if (!dragging.current) return;
       e.preventDefault();
-      const { x, y } = getPointer(e);
-      processPosition(x, y);
+      const ptr = 'touches' in e && (e as TouchEvent).touches.length > 0
+        ? { x: (e as TouchEvent).touches[0].clientX, y: (e as TouchEvent).touches[0].clientY }
+        : { x: (e as MouseEvent).clientX, y: (e as MouseEvent).clientY };
+      processPosition(ptr.x, ptr.y);
     };
 
     const onEnd = () => {
@@ -321,7 +283,7 @@ function PopJoystick({ onButtonDown, onButtonUp, disabled }) {
       dragging.current = false;
       setKnobPos({ x: 0, y: 0 });
       for (const dir of heldDirs.current) onButtonUp(dir);
-      heldDirs.current = new Set();
+      heldDirs.current = new Set<string>();
     };
 
     window.addEventListener('mousemove', onMove, { passive: false });
@@ -362,11 +324,19 @@ function PopJoystick({ onButtonDown, onButtonUp, disabled }) {
   );
 }
 
-function PopToggleSwitch({ name, isActive, onButtonDown, onButtonUp, disabled }) {
-  const handleToggle = useCallback((e) => {
+function PopToggleSwitch({ name, isActive, onButtonDown, onButtonUp, disabled }: PopToggleSwitchProps) {
+  const touchedRef = useRef(false);
+
+  const handleToggle = useCallback((e: React.MouseEvent | React.TouchEvent) => {
     if (disabled) return;
     e.preventDefault();
     e.stopPropagation();
+    if (e.type === 'touchstart') {
+      touchedRef.current = true;
+    } else if (touchedRef.current) {
+      touchedRef.current = false;
+      return;
+    }
     if (isActive) onButtonUp(name);
     else onButtonDown(name);
   }, [disabled, isActive, name, onButtonDown, onButtonUp]);
@@ -374,7 +344,7 @@ function PopToggleSwitch({ name, isActive, onButtonDown, onButtonUp, disabled })
   return (
     <div
       className={`pctrl-toggle ${isActive ? 'on' : ''}`}
-      onClick={handleToggle}
+      onMouseDown={handleToggle}
       onTouchStart={handleToggle}
     >
       <div className="pctrl-toggle-collar" />
@@ -386,7 +356,7 @@ function PopToggleSwitch({ name, isActive, onButtonDown, onButtonUp, disabled })
   );
 }
 
-function PopButton({ name, label, className, isActive, onButtonDown, onButtonUp, disabled, children }) {
+function PopButton({ name, label, className, isActive, onButtonDown, onButtonUp, disabled, children }: PopButtonProps) {
   const handlers = useButtonHandlers(name, onButtonDown, onButtonUp, disabled);
 
   return (
@@ -400,99 +370,14 @@ function PopButton({ name, label, className, isActive, onButtonDown, onButtonUp,
   );
 }
 
-export default function PopController({ activeButtons, onButtonDown, onButtonUp, configMode }) {
-  const [positions, setPositions] = useState(loadConfig);
-  useConfigReload(setPositions);
-  const containerRef = useRef(null);
-  const dragging = useRef(null);
-  const posRef = useRef(positions);
-  posRef.current = positions;
+export default function PopController({ activeButtons, onButtonDown, onButtonUp, configMode }: ControllerProps) {
+  const [positions, setPositions] = useControllerConfig(STORAGE_KEY_POP, DEFAULTS);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    saveConfig(positions);
-  }, [positions]);
-
-  const getClientPos = (e) => {
-    if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    return { x: e.clientX, y: e.clientY };
-  };
-
-  const handleDragStart = useCallback((key, e) => {
-    if (!configMode) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const rect = containerRef.current.getBoundingClientRect();
-    const { x, y } = getClientPos(e);
-    const elLeft = (positions[key].left / 100) * rect.width;
-    const elTop = (positions[key].top / 100) * rect.height;
-
-    dragging.current = {
-      key,
-      offsetX: x - rect.left - elLeft,
-      offsetY: y - rect.top - elTop,
-    };
-    document.body.style.cursor = 'grabbing';
-  }, [configMode, positions]);
-
-  useEffect(() => {
-    const handleMove = (e) => {
-      const d = dragging.current;
-      if (!d) return;
-      e.preventDefault();
-      const container = containerRef.current;
-      if (!container) return;
-      const rect = container.getBoundingClientRect();
-      const { x, y } = getClientPos(e);
-      const newLeft = ((x - rect.left - d.offsetX) / rect.width) * 100;
-      const newTop = ((y - rect.top - d.offsetY) / rect.height) * 100;
-
-      const prev = posRef.current;
-      const next = {
-        ...prev,
-        [d.key]: {
-          ...prev[d.key],
-          top: Math.max(-15, Math.min(100, newTop)),
-          left: Math.max(-10, Math.min(95, newLeft)),
-        },
-      };
-      setPositions(next);
-    };
-
-    const handleEnd = () => {
-      if (dragging.current) {
-        dragging.current = null;
-        document.body.style.cursor = '';
-      }
-    };
-
-    window.addEventListener('mousemove', handleMove, { passive: false });
-    window.addEventListener('mouseup', handleEnd);
-    window.addEventListener('touchmove', handleMove, { passive: false });
-    window.addEventListener('touchend', handleEnd);
-    window.addEventListener('touchcancel', handleEnd);
-
-    return () => {
-      window.removeEventListener('mousemove', handleMove);
-      window.removeEventListener('mouseup', handleEnd);
-      window.removeEventListener('touchmove', handleMove);
-      window.removeEventListener('touchend', handleEnd);
-      window.removeEventListener('touchcancel', handleEnd);
-    };
-  }, []);
-
-  const handleWheel = useCallback((key, e) => {
-    if (!configMode) return;
-    e.preventDefault();
-    const delta = e.deltaY > 0 ? -0.5 : 0.5;
-    setPositions((prev) => {
-      const item = prev[key];
-      if (item.height != null) {
-        const prop = e.ctrlKey ? 'size' : 'height';
-        return { ...prev, [key]: { ...item, [prop]: Math.max(2, Math.min(200, item[prop] + delta)) } };
-      }
-      return { ...prev, [key]: { ...item, size: Math.max(2, Math.min(200, item.size + delta)) } };
-    });
-  }, [configMode]);
+  const { handleDragStart, handleWheel } = useControllerDrag({
+    configMode, positions, setPositions, containerRef,
+    wheelBehavior: 'pop',
+  });
 
   const p = positions;
 
@@ -500,7 +385,7 @@ export default function PopController({ activeButtons, onButtonDown, onButtonUp,
     <div className="pctrl-wrapper">
       <div className="pctrl-container" ref={containerRef}>
         <img
-          src={IMG_SRC}
+          src="./pop-controller.png?v=1"
           alt="Typhoon Pop Controller"
           className="pctrl-image"
           draggable={false}
@@ -517,7 +402,7 @@ export default function PopController({ activeButtons, onButtonDown, onButtonUp,
           }}
           onMouseDown={(e) => handleDragStart('led', e)}
           onTouchStart={(e) => handleDragStart('led', e)}
-          onWheel={(e) => handleWheel('led', e)}
+          onWheel={(e) => handleWheel('led', e.nativeEvent)}
         >
           {configMode && <span className="pctrl-zone-label">LED</span>}
           {!configMode && <div className="pctrl-led" />}
@@ -534,7 +419,7 @@ export default function PopController({ activeButtons, onButtonDown, onButtonUp,
           }}
           onMouseDown={(e) => handleDragStart('action', e)}
           onTouchStart={(e) => handleDragStart('action', e)}
-          onWheel={(e) => handleWheel('action', e)}
+          onWheel={(e) => handleWheel('action', e.nativeEvent)}
         >
           {configMode && <span className="pctrl-zone-label">ACTION</span>}
           {!configMode && (
@@ -562,7 +447,7 @@ export default function PopController({ activeButtons, onButtonDown, onButtonUp,
           }}
           onMouseDown={(e) => handleDragStart('lever', e)}
           onTouchStart={(e) => handleDragStart('lever', e)}
-          onWheel={(e) => handleWheel('lever', e)}
+          onWheel={(e) => handleWheel('lever', e.nativeEvent)}
         >
           {configMode && <span className="pctrl-zone-label">LEVER</span>}
           {!configMode && (
@@ -587,7 +472,7 @@ export default function PopController({ activeButtons, onButtonDown, onButtonUp,
           }}
           onMouseDown={(e) => handleDragStart('lever2', e)}
           onTouchStart={(e) => handleDragStart('lever2', e)}
-          onWheel={(e) => handleWheel('lever2', e)}
+          onWheel={(e) => handleWheel('lever2', e.nativeEvent)}
         >
           {configMode && <span className="pctrl-zone-label">LEVER 2</span>}
           {!configMode && (
@@ -613,7 +498,7 @@ export default function PopController({ activeButtons, onButtonDown, onButtonUp,
           }}
           onMouseDown={(e) => handleDragStart('dpad', e)}
           onTouchStart={(e) => handleDragStart('dpad', e)}
-          onWheel={(e) => handleWheel('dpad', e)}
+          onWheel={(e) => handleWheel('dpad', e.nativeEvent)}
         >
           {configMode && <span className="pctrl-zone-label">D-PAD</span>}
           {!configMode && <>
@@ -655,7 +540,7 @@ export default function PopController({ activeButtons, onButtonDown, onButtonUp,
           }}
           onMouseDown={(e) => handleDragStart('joystick', e)}
           onTouchStart={(e) => handleDragStart('joystick', e)}
-          onWheel={(e) => handleWheel('joystick', e)}
+          onWheel={(e) => handleWheel('joystick', e.nativeEvent)}
         >
           {configMode && <span className="pctrl-zone-label">JOYSTICK</span>}
           {!configMode && (
@@ -678,7 +563,7 @@ export default function PopController({ activeButtons, onButtonDown, onButtonUp,
           }}
           onMouseDown={(e) => handleDragStart('backBottom', e)}
           onTouchStart={(e) => handleDragStart('backBottom', e)}
-          onWheel={(e) => handleWheel('backBottom', e)}
+          onWheel={(e) => handleWheel('backBottom', e.nativeEvent)}
         >
           {configMode && <span className="pctrl-zone-label">BACK BTN</span>}
           {!configMode && (
@@ -706,7 +591,7 @@ export default function PopController({ activeButtons, onButtonDown, onButtonUp,
           }}
           onMouseDown={(e) => handleDragStart('dragLever', e)}
           onTouchStart={(e) => handleDragStart('dragLever', e)}
-          onWheel={(e) => handleWheel('dragLever', e)}
+          onWheel={(e) => handleWheel('dragLever', e.nativeEvent)}
         >
           {configMode && <span className="pctrl-zone-label">DRAG LVR</span>}
           {!configMode && (
@@ -730,7 +615,7 @@ export default function PopController({ activeButtons, onButtonDown, onButtonUp,
           }}
           onMouseDown={(e) => handleDragStart('lever3', e)}
           onTouchStart={(e) => handleDragStart('lever3', e)}
-          onWheel={(e) => handleWheel('lever3', e)}
+          onWheel={(e) => handleWheel('lever3', e.nativeEvent)}
         >
           {configMode && <span className="pctrl-zone-label">LEVER 3</span>}
           {!configMode && (
@@ -756,7 +641,7 @@ export default function PopController({ activeButtons, onButtonDown, onButtonUp,
           }}
           onMouseDown={(e) => handleDragStart('toggle', e)}
           onTouchStart={(e) => handleDragStart('toggle', e)}
-          onWheel={(e) => handleWheel('toggle', e)}
+          onWheel={(e) => handleWheel('toggle', e.nativeEvent)}
         >
           {configMode && <span className="pctrl-zone-label">TOGGLE</span>}
           {!configMode && (

@@ -1,4 +1,17 @@
+import type { CSSProperties } from 'react';
 import './StatusPanel.css';
+
+interface LogEntry {
+  id: number;
+  time: number;
+  action: string;
+  button: string;
+}
+
+interface StatusPanelProps {
+  activeButtons: Set<string>;
+  log: LogEntry[];
+}
 
 const ALL_BUTTONS = [
   { name: 'p-action', label: 'P ACT', color: '#ff4444' },
@@ -32,7 +45,7 @@ const ALL_BUTTONS = [
   { name: 'r-middle', label: 'R MID', color: '#8888aa' },
 ];
 
-export default function StatusPanel({ activeButtons, log }) {
+export default function StatusPanel({ activeButtons, log }: StatusPanelProps) {
   return (
     <div className="status-panel">
       <div className="status-section">
@@ -48,7 +61,7 @@ export default function StatusPanel({ activeButtons, log }) {
                     '--led-color': btn.color,
                     background: isOn ? btn.color : 'rgba(255,255,255,0.06)',
                     boxShadow: isOn ? `0 0 10px ${btn.color}88, 0 0 20px ${btn.color}44` : 'none',
-                  }}
+                  } as CSSProperties & Record<string, string>}
                 />
                 <span className="indicator-label">{btn.label}</span>
               </div>
@@ -69,13 +82,13 @@ export default function StatusPanel({ activeButtons, log }) {
             return (
               <div key={entry.id} className={`log-entry log-${entry.action}`}>
                 <span className="log-time">
-                  {new Date(entry.id).toLocaleTimeString('en-US', {
+                  {new Date(entry.time).toLocaleTimeString('en-US', {
                     hour12: false,
                     hour: '2-digit',
                     minute: '2-digit',
                     second: '2-digit',
                     fractionalSecondDigits: 3,
-                  })}
+                  } as Intl.DateTimeFormatOptions)}
                 </span>
                 <span className={`log-badge ${entry.action}`}>
                   {entry.action === 'press' ? '↓' : '↑'}
