@@ -1,28 +1,44 @@
-# Typhoon Controller Emulator
+<p align="center">
+  <img src="build/icon.png" alt="Typhoon Controller" width="120" />
+</p>
 
-A desktop overlay application that emulates hardware controllers for Unreal Engine projects. Click on-screen buttons to simulate keyboard input in any focused application — the overlay stays on top and never steals focus.
+<h1 align="center">Typhoon Controller Emulator</h1>
 
-Built with React, Electron, and [nut-tree/nut-js](https://github.com/nut-tree/nut-js) for OS-level key simulation.
+<p align="center">
+  A desktop overlay that emulates hardware controllers for Unreal Engine projects.<br/>
+  Click on-screen buttons to simulate real keyboard input — the overlay stays on top and never steals focus.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.3.0-blue?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/platform-Windows-0078d4?style=flat-square&logo=windows" alt="Platform" />
+  <img src="https://img.shields.io/badge/license-Private-gray?style=flat-square" alt="License" />
+</p>
+
+---
 
 ## Features
 
 - **Always-on-top overlay** — sits above your game/application without stealing focus
-- **OS-level key simulation** — button clicks trigger real keyboard input via nut-js, works in any application
-- **Bidirectional binding** — press a keyboard key to activate the on-screen button, or click the button to simulate the key
-- **Three controller modules** — Pop, Left, and Right controllers, each independently positionable and scalable
+- **OS-level key simulation** — button presses trigger real keyboard input via nut-js, works in any application
+- **Multiple controller modules** — Pop, Left, and Right controllers, each independently positionable and scalable
+- **Interactive components** — joystick, 3-way momentary levers, drag lever, toggle switch, D-pad, and buttons
+- **Continuous input** — joystick and drag lever hold keys down for smooth game engine integration
 - **Edit Layout mode** — drag controllers and buttons, scroll to resize, snap-to-grid alignment guides
-- **Configurable keybinds** — assign any key to any button with press or release trigger modes
-- **Controller visibility** — show/hide individual controllers from the settings panel
-- **Layout Data editor** — view and edit all positions, sizes, and keybinds directly from settings
-- **Persistent configuration** — all layout, keybinds, and visibility settings are saved to localStorage
+- **Configurable keybinds** — assign any key to any button from the organized per-controller settings panel
+- **Controller visibility** — show/hide individual controllers from settings
+- **Layout Data editor** — view and export all positions, sizes, and keybinds as JSON
+- **Persistent configuration** — all settings saved to localStorage and restored on launch
 - **System tray** — minimize to tray, show/hide, quit from context menu
 - **Portable exe** — single-file Windows executable, no installation required
+
+---
 
 ## Quick Start
 
 ### Download
 
-Grab the latest `Typhoon Controller 1.0.0.exe` from the [Releases](https://github.com/rotemfeig/typhoon-controller-emulator/releases) page. No installation needed — just run it.
+Grab the latest portable `.exe` from the [Releases](https://github.com/rotemfeig/typhoon-controller-emulator/releases) page. No installation needed — just run it.
 
 ### Development
 
@@ -33,7 +49,7 @@ npm install
 # Run with Electron (full app with key simulation)
 npm run electron
 
-# Run UI only (browser, no key simulation)
+# Run UI only in browser (no key simulation)
 npm run dev
 ```
 
@@ -43,38 +59,79 @@ npm run dev
 npm run build:electron
 ```
 
-The output will be in the `out/` directory.
+Output goes to the `out/` directory.
+
+---
 
 ## Usage
 
 1. **Launch the app** — the overlay window appears on top of everything
-2. **Open Settings** (gear icon) — the window becomes focusable so you can interact with it
-3. **Keyboard tab** — click a keybind slot, then press the key you want to assign
-4. **Edit Layout** — drag controllers to reposition, scroll to resize
-5. **Close Settings** — the window becomes unfocusable again, ready for use as an overlay
-6. **Click controller buttons** — the assigned key is simulated as OS-level input in whatever app has focus
+2. **Open Settings** (gear icon) — the window becomes focusable so you can interact
+3. **Keybinds tab** — click a key slot, press the key you want to assign
+4. **Edit Layout** — drag controllers to reposition, scroll to resize, hold Shift for fine control
+5. **Close Settings** — the window returns to unfocusable overlay mode
+6. **Use the controllers** — click buttons to simulate keyboard input in whatever app has focus
+7. **Press F12** — opens developer tools for debugging
+
+---
 
 ## Architecture
 
 ```
-├── electron/          # Electron main process + preload
-├── server/            # WebSocket key server (nut-js keyboard simulation)
+typhoon-controller-emulator/
+├── electron/              # Electron main process, preload, tray
+│   ├── main.cjs           # Window creation, tray, IPC
+│   └── preload.cjs        # Context bridge API
+├── server/                # WebSocket key simulation server
+│   ├── key-server.js      # Standalone dev server
+│   └── key-server-embedded.cjs  # Embedded server for packaged app
 ├── src/
-│   ├── components/    # React controller and UI components
-│   ├── hooks/         # useKeyServer, useKeybindListener
-│   ├── App.jsx        # Main app with layout, drag, keybind logic
-│   └── main.jsx       # Entry point
-├── public/            # Controller images
-├── build/             # App icon
-└── scripts/           # Icon processing utilities
+│   ├── components/
+│   │   ├── PopController.jsx/css    # Pop controller (joystick, levers, drag, toggle, buttons)
+│   │   ├── Controller.jsx/css       # Left controller (D-pad, push, action, trigger)
+│   │   ├── LeftController.jsx/css   # Right controller (middle, trigger)
+│   │   ├── SettingsPanel.jsx/css    # Settings with keybinds, layout, data tabs
+│   │   └── StatusPanel.jsx/css      # Active button status indicators
+│   ├── hooks/
+│   │   ├── useKeyServer.js          # WebSocket connection management
+│   │   └── useKeybindListener.js    # Keyboard-to-button bridge
+│   ├── App.jsx            # Main app: layout, drag, snapping, keybind logic
+│   └── main.jsx           # React entry point
+├── public/                # Controller reference images
+├── build/                 # App icon assets
+└── scripts/               # Icon processing utilities
 ```
+
+---
 
 ## Tech Stack
 
-- **Frontend**: React 18, Vite
-- **Desktop**: Electron (unfocusable always-on-top overlay)
-- **Key Simulation**: @nut-tree-fork/nut-js via WebSocket server
-- **Build**: electron-builder (portable Windows exe)
+| Layer | Technology | Purpose |
+|-------|-----------|---------|
+| **Frontend** | React 18 | Component-based UI with hooks |
+| **Bundler** | Vite 6 | Fast dev server and production builds |
+| **Desktop** | Electron 40 | Unfocusable always-on-top overlay window |
+| **Key Simulation** | @nut-tree-fork/nut-js | OS-level keyboard press/release via native bindings |
+| **Communication** | WebSocket (ws) | Real-time bridge between UI and key server |
+| **Styling** | CSS | Hand-crafted 3D controller aesthetics |
+| **Build & Package** | electron-builder | Portable single-file Windows executable |
+| **Image Processing** | Sharp | Icon generation and processing |
+| **Dev Tooling** | concurrently | Parallel dev server orchestration |
+
+---
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start Vite + key server (browser mode) |
+| `npm run dev:ui` | Start Vite only (no key simulation) |
+| `npm run dev:keys` | Start key server only |
+| `npm run electron` | Full Electron app with all services |
+| `npm run build` | Production build (web assets) |
+| `npm run build:electron` | Build portable Windows exe |
+
+---
 
 ## License
 
