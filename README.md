@@ -15,6 +15,20 @@
   <img src="https://img.shields.io/badge/license-Private-gray?style=flat-square" alt="License" />
 </p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=white" alt="React" />
+  <img src="https://img.shields.io/badge/Electron-40-47848F?style=for-the-badge&logo=electron&logoColor=white" alt="Electron" />
+  <img src="https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Node.js-20+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/WebSocket-ws-010101?style=for-the-badge&logo=socketdotio&logoColor=white" alt="WebSocket" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/nut--js-keyboard%20simulation-FF6B6B?style=for-the-badge" alt="nut-js" />
+  <img src="https://img.shields.io/badge/electron--builder-portable%20exe-1B1F23?style=for-the-badge&logo=electron&logoColor=white" alt="electron-builder" />
+  <img src="https://img.shields.io/badge/Sharp-image%20processing-99CC00?style=for-the-badge" alt="Sharp" />
+</p>
+
 ---
 
 ## Features
@@ -104,19 +118,28 @@ typhoon-controller-emulator/
 
 ---
 
-## Tech Stack
+## Built With
 
-| Layer | Technology | Purpose |
-|-------|-----------|---------|
-| **Frontend** | React 18 | Component-based UI with hooks |
-| **Bundler** | Vite 6 | Fast dev server and production builds |
-| **Desktop** | Electron 40 | Unfocusable always-on-top overlay window |
-| **Key Simulation** | @nut-tree-fork/nut-js | OS-level keyboard press/release via native bindings |
-| **Communication** | WebSocket (ws) | Real-time bridge between UI and key server |
-| **Styling** | CSS | Hand-crafted 3D controller aesthetics |
-| **Build & Package** | electron-builder | Portable single-file Windows executable |
-| **Image Processing** | Sharp | Icon generation and processing |
-| **Dev Tooling** | concurrently | Parallel dev server orchestration |
+### Core Technologies
+
+- **[React 18](https://react.dev/)** — Component-based UI built entirely with functional components, hooks (`useState`, `useRef`, `useCallback`, `useEffect`), and custom hooks for WebSocket and keybind management
+- **[Electron 40](https://www.electronjs.org/)** — Desktop shell providing an unfocusable, always-on-top, transparent overlay window with system tray integration and IPC communication
+- **[Vite 6](https://vite.dev/)** — Lightning-fast dev server with HMR and optimized production builds
+- **[Node.js](https://nodejs.org/)** — Server runtime powering the key simulation backend
+
+### Key Libraries
+
+- **[@nut-tree-fork/nut-js](https://github.com/nut-tree/nut-js)** — Native OS-level keyboard simulation via `pressKey`/`releaseKey`, enabling real key input that works in any focused application including Unreal Engine
+- **[ws](https://github.com/websockets/ws)** — WebSocket server bridging the React frontend to the Node.js key server for real-time, low-latency key event transmission
+- **[electron-builder](https://www.electron.build/)** — Packages the entire app into a single portable Windows `.exe` with no installation required
+- **[Sharp](https://sharp.pixelplumbing.com/)** — High-performance image processing for generating multi-resolution app icons
+- **[concurrently](https://github.com/open-cli-tools/concurrently)** — Orchestrates parallel dev processes (Vite, key server, Electron) in a single terminal
+- **[React DOM](https://react.dev/)** — DOM rendering for the React component tree
+
+### Frontend Stack
+
+- **CSS3** — Hand-crafted 3D controller aesthetics using gradients, shadows, transforms, and animations for realistic button, joystick, lever, and toggle switch visuals
+- **localStorage** — Persistent client-side storage for all layout positions, keybinds, and visibility settings
 
 ---
 
