@@ -67,26 +67,10 @@ function start() {
     console.log(`[key-server] listening on ws://localhost:${PORT}`);
   });
 
-  const REPEAT_INTERVAL_MS = 16;
-
   wss.on('connection', (ws) => {
     console.log('[key-server] client connected');
 
     const heldKeys = new Set();
-    const repeatingKeys = new Map();
-
-    function stopRepeat(browserKey) {
-      const id = repeatingKeys.get(browserKey);
-      if (id != null) {
-        clearInterval(id);
-        repeatingKeys.delete(browserKey);
-      }
-    }
-
-    function stopAllRepeats() {
-      for (const [, id] of repeatingKeys) clearInterval(id);
-      repeatingKeys.clear();
-    }
 
     ws.on('message', async (raw) => {
       let msg;
@@ -105,28 +89,16 @@ function start() {
       }
 
       try {
-        if (msg.type === 'keydown') {
+        if (msg.type === 'keydown' || msg.type === 'repeat_start') {
           if (!heldKeys.has(nutKey)) {
             heldKeys.add(nutKey);
             await keyboard.pressKey(nutKey);
           }
-        } else if (msg.type === 'keyup') {
+        } else if (msg.type === 'keyup' || msg.type === 'repeat_stop') {
           if (heldKeys.has(nutKey)) {
             heldKeys.delete(nutKey);
             await keyboard.releaseKey(nutKey);
           }
-        } else if (msg.type === 'repeat_start') {
-          if (repeatingKeys.has(msg.key)) return;
-          const tap = async () => {
-            try {
-              await keyboard.pressKey(nutKey);
-              await keyboard.releaseKey(nutKey);
-            } catch { /* ignore */ }
-          };
-          tap();
-          repeatingKeys.set(msg.key, setInterval(tap, REPEAT_INTERVAL_MS));
-        } else if (msg.type === 'repeat_stop') {
-          stopRepeat(msg.key);
         }
       } catch (err) {
         console.error('[key-server] keyboard error:', err.message);
@@ -134,7 +106,6 @@ function start() {
     });
 
     ws.on('close', async () => {
-      stopAllRepeats();
       console.log(`[key-server] client disconnected — releasing ${heldKeys.size} held keys`);
       for (const k of heldKeys) {
         try { await keyboard.releaseKey(k); } catch { /* ignore */ }
