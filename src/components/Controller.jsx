@@ -6,10 +6,10 @@ const STORAGE_KEY = 'typhoon-btn-config-v4';
 const DPAD_DIRECTIONS = ['up', 'down', 'left', 'right'];
 
 const DEFAULTS = {
-  push:    { top: 14.3, left: 8.42, size: 18.5, rotate: 0 },
-  dpad:    { top: 7.55, left: 37.33, size: 24, rotate: 0 },
-  action:  { top: 16.74, left: 75.31, size: 12.5, rotate: 0 },
-  trigger: { top: -11.67, left: 24.33, width: 50, height: 7, rotate: 0 },
+  push:    { top: 13.62895473569718, left: 8, size: 19, rotate: 0 },
+  dpad:    { top: 7.593480167413519, left: 38, size: 23, rotate: 0 },
+  action:  { top: 16.735378440548164, left: 75.30769230769229, size: 12.5, rotate: 0 },
+  trigger: { top: -10.79674008370676, left: 25, width: 50, height: 7, rotate: 0 },
 };
 
 function loadConfig() {

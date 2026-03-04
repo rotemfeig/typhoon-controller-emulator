@@ -14,13 +14,7 @@ const VISIBILITY_KEY = 'typhoon-ctrl-visibility-v1';
 const VISIBILITY_DEFAULTS = { pop: true, left: true, right: true };
 
 const DEFAULT_KEYBINDS = {
-  'p-action':    { key: 't', mode: 'press' },
-  'p-joy-up':    { key: 'w', mode: 'press' },
-  'p-joy-down':  { key: 's', mode: 'press' },
-  'p-joy-left':  { key: 'a', mode: 'press' },
-  'p-joy-right': { key: 'd', mode: 'press' },
-  'p-drag-up':   { key: 'g', mode: 'press' },
-  'p-drag-down': { key: 'h', mode: 'press' },
+  'r-trigger':   { key: 't', mode: 'press' },
 };
 
 function readKeybinds() {
@@ -49,9 +43,9 @@ function loadVisibility() {
 
 function getLayoutDefaults() {
   return {
-    pop:   { x: -198.79, y: 23.96, scale: 0.85 },
-    left:  { x: -92.32,  y: 23.96, scale: 1 },
-    right: { x: 50.54,   y: 23.96, scale: 0.85 },
+    pop:   { x: -247, y: 54.99995332363278, scale: 0.7299999999999998 },
+    left:  { x: -37,  y: 27.572860717773438, scale: 1 },
+    right: { x: 161,  y: 54.999969482421875, scale: 0.8499999999999999 },
   };
 }
 

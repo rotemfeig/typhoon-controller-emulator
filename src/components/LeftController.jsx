@@ -7,8 +7,8 @@ const IMG_SRC = './right-controller.png?v=4';
 const STORAGE_KEY = 'typhoon-right-config-v3';
 
 const DEFAULTS = {
-  middle:  { top: 2.12, left: 32.77, size: 35, rotate: 0 },
-  trigger: { top: -13.15, left: 25, width: 50, height: 7, rotate: 0 },
+  middle:  { top: 2.1194485224279935, left: 32.769230769230774, size: 35, rotate: 0 },
+  trigger: { top: -7.735879769525504, left: 25, width: 50, height: 4, rotate: 0 },
 };
 
 function loadConfig() {
