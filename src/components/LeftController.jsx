@@ -7,14 +7,21 @@ const IMG_SRC = './right-controller.png?v=4';
 const STORAGE_KEY = 'typhoon-right-config-v3';
 
 const DEFAULTS = {
-  middle:  { top: 2.12, left: 32.77, size: 35 },
-  trigger: { top: -13.15, left: 25, width: 50, height: 7 },
+  middle:  { top: 2.12, left: 32.77, size: 35, rotate: 0 },
+  trigger: { top: -13.15, left: 25, width: 50, height: 7, rotate: 0 },
 };
 
 function loadConfig() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      const merged = structuredClone(DEFAULTS);
+      for (const key of Object.keys(merged)) {
+        if (parsed[key]) merged[key] = { ...merged[key], ...parsed[key] };
+      }
+      return merged;
+    }
   } catch { /* ignore */ }
   return structuredClone(DEFAULTS);
 }
@@ -217,6 +224,7 @@ export default function LeftController({ activeButtons, onButtonDown, onButtonUp
             left: `${p.trigger.left}%`,
             width: `${p.trigger.width}%`,
             height: `${p.trigger.height}%`,
+            transform: p.trigger.rotate ? `rotate(${p.trigger.rotate}deg)` : undefined,
           }}
           onMouseDown={(e) => handleDragStart('trigger', e)}
           onTouchStart={(e) => handleDragStart('trigger', e)}
@@ -245,6 +253,7 @@ export default function LeftController({ activeButtons, onButtonDown, onButtonUp
             top: `${p.middle.top}%`,
             left: `${p.middle.left}%`,
             width: `${p.middle.size}%`,
+            transform: p.middle.rotate ? `rotate(${p.middle.rotate}deg)` : undefined,
           }}
           onMouseDown={(e) => handleDragStart('middle', e)}
           onTouchStart={(e) => handleDragStart('middle', e)}

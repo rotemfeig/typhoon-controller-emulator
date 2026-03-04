@@ -18,6 +18,19 @@ const ALL_BUTTONS = [
   { name: 'r-trigger', label: 'Right Trigger' },
   { name: 'r-middle', label: 'Right Middle' },
   { name: 'p-action', label: 'Pop Action' },
+  { name: 'p-lever-up', label: 'Pop Lever Up' },
+  { name: 'p-lever-down', label: 'Pop Lever Down' },
+  { name: 'p-lever-right', label: 'Pop Lever Right' },
+  { name: 'p-lever-left', label: 'Pop Lever Left' },
+  { name: 'p-dpad-up', label: 'Pop D-Pad Up' },
+  { name: 'p-dpad-down', label: 'Pop D-Pad Down' },
+  { name: 'p-dpad-left', label: 'Pop D-Pad Left' },
+  { name: 'p-dpad-right', label: 'Pop D-Pad Right' },
+  { name: 'p-dpad-center', label: 'Pop D-Pad Center' },
+  { name: 'p-joy-up', label: 'Pop Joy Up' },
+  { name: 'p-joy-down', label: 'Pop Joy Down' },
+  { name: 'p-joy-left', label: 'Pop Joy Left' },
+  { name: 'p-joy-right', label: 'Pop Joy Right' },
 ];
 
 function formatKey(key) {
@@ -64,7 +77,8 @@ function buildExportData(layout, btnGroups, keybinds, visibility) {
             { top: round2(pos.top), left: round2(pos.left),
               ...(pos.size != null ? { size: round2(pos.size) } : {}),
               ...(pos.width != null ? { width: round2(pos.width) } : {}),
-              ...(pos.height != null ? { height: round2(pos.height) } : {}) },
+              ...(pos.height != null ? { height: round2(pos.height) } : {}),
+              ...(pos.rotate != null ? { rotate: round2(pos.rotate) } : {}) },
           ])
         ),
       ])
@@ -125,6 +139,7 @@ function LayoutDataTab({ layout, onLayoutChange, keybinds, visibility }) {
     { prop: 'size', label: 'Size', step: 0.5 },
     { prop: 'width', label: 'W', step: 0.5 },
     { prop: 'height', label: 'H', step: 0.5 },
+    { prop: 'rotate', label: 'Rot', step: 1 },
   ];
 
   return (
