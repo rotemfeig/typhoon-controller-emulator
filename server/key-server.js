@@ -62,10 +62,26 @@ wss.on('listening', () => {
   console.log(`[key-server] listening on ws://localhost:${PORT}`);
 });
 
+const REPEAT_INTERVAL_MS = 30;
+
 wss.on('connection', (ws) => {
   console.log('[key-server] client connected');
 
   const heldKeys = new Set();
+  const repeatingKeys = new Map();
+
+  function stopRepeat(browserKey) {
+    const id = repeatingKeys.get(browserKey);
+    if (id != null) {
+      clearInterval(id);
+      repeatingKeys.delete(browserKey);
+    }
+  }
+
+  function stopAllRepeats() {
+    for (const [, id] of repeatingKeys) clearInterval(id);
+    repeatingKeys.clear();
+  }
 
   ws.on('message', async (raw) => {
     let msg;
@@ -84,12 +100,25 @@ wss.on('connection', (ws) => {
     }
 
     try {
-      if (msg.type === 'keydown' || msg.type === 'repeat_start') {
+      if (msg.type === 'keydown') {
         if (!heldKeys.has(nutKey)) {
           heldKeys.add(nutKey);
           await keyboard.pressKey(nutKey);
         }
-      } else if (msg.type === 'keyup' || msg.type === 'repeat_stop') {
+      } else if (msg.type === 'keyup') {
+        if (heldKeys.has(nutKey)) {
+          heldKeys.delete(nutKey);
+          await keyboard.releaseKey(nutKey);
+        }
+      } else if (msg.type === 'repeat_start') {
+        if (repeatingKeys.has(msg.key)) return;
+        heldKeys.add(nutKey);
+        await keyboard.pressKey(nutKey);
+        repeatingKeys.set(msg.key, setInterval(async () => {
+          try { await keyboard.pressKey(nutKey); } catch { /* ignore */ }
+        }, REPEAT_INTERVAL_MS));
+      } else if (msg.type === 'repeat_stop') {
+        stopRepeat(msg.key);
         if (heldKeys.has(nutKey)) {
           heldKeys.delete(nutKey);
           await keyboard.releaseKey(nutKey);
@@ -101,6 +130,7 @@ wss.on('connection', (ws) => {
   });
 
   ws.on('close', async () => {
+    stopAllRepeats();
     console.log(`[key-server] client disconnected — releasing ${heldKeys.size} held keys`);
     for (const k of heldKeys) {
       try { await keyboard.releaseKey(k); } catch { /* ignore */ }
