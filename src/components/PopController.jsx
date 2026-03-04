@@ -6,8 +6,8 @@ const IMG_SRC = '/pop-controller.png?v=1';
 const STORAGE_KEY = 'typhoon-pop-config-v1';
 
 const DEFAULTS = {
-  led:    { top: 6.377095282711109, left: 72.49622505447158, size: 4 },
-  action: { top: 22.328888133572818, left: 64.14778919562475, size: 5 },
+  led:    { top: 6.38, left: 72.36, size: 4 },
+  action: { top: 22.33, left: 64.15, size: 5 },
 };
 
 function loadConfig() {
@@ -20,6 +20,16 @@ function loadConfig() {
 
 function saveConfig(config) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+}
+
+function useConfigReload(setConfig) {
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.detail?.key === STORAGE_KEY) setConfig(loadConfig());
+    };
+    window.addEventListener('btn-config-update', handler);
+    return () => window.removeEventListener('btn-config-update', handler);
+  }, [setConfig]);
 }
 
 function useButtonHandlers(buttonName, onButtonDown, onButtonUp, disabled) {
@@ -73,6 +83,7 @@ function PopButton({ name, label, className, isActive, onButtonDown, onButtonUp,
 
 export default function PopController({ activeButtons, onButtonDown, onButtonUp, configMode }) {
   const [positions, setPositions] = useState(loadConfig);
+  useConfigReload(setPositions);
   const containerRef = useRef(null);
   const dragging = useRef(null);
   const posRef = useRef(positions);

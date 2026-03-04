@@ -3,12 +3,31 @@ import PopController from './components/PopController';
 import Controller from './components/Controller';
 import LeftController from './components/LeftController';
 import StatusPanel from './components/StatusPanel';
-import SettingsPanel, { useKeybindListener } from './components/SettingsPanel';
+import SettingsPanel from './components/SettingsPanel';
+import useKeyServer from './hooks/useKeyServer';
+import useKeybindListener from './hooks/useKeybindListener';
 import './App.css';
 
 const LAYOUT_KEY = 'typhoon-layout-v3';
+const KEYBINDS_KEY = 'typhoon-keybinds-v2';
 const VISIBILITY_KEY = 'typhoon-ctrl-visibility-v1';
 const VISIBILITY_DEFAULTS = { pop: true, left: true, right: true };
+
+function readKeybinds() {
+  try {
+    const raw = localStorage.getItem(KEYBINDS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const out = {};
+      for (const [btn, val] of Object.entries(parsed)) {
+        if (typeof val === 'string') out[btn] = { key: val, mode: 'press' };
+        else if (val && val.key) out[btn] = { key: val.key, mode: val.mode || 'press' };
+      }
+      return out;
+    }
+  } catch { /* ignore */ }
+  return {};
+}
 
 function loadVisibility() {
   try {
@@ -19,12 +38,10 @@ function loadVisibility() {
 }
 
 function getLayoutDefaults() {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
   return {
-    pop:   { x: vw * -0.129, y: vh * 0.051, scale: 0.73 },
-    left:  { x: vw * 0.006, y: vh * 0.132, scale: 1 },
-    right: { x: vw * 0.004, y: vh * 0.132, scale: 0.85 },
+    pop:   { x: -202.79, y: 42.69, scale: 0.73 },
+    left:  { x: -106.68, y: 42.69, scale: 1 },
+    right: { x: 40.54,   y: 42.69, scale: 0.85 },
   };
 }
 
@@ -136,6 +153,7 @@ export default function App() {
   const layoutSnapshot = useRef(null);
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
+  const headerRef = useRef(null);
   const popFrameRef = useRef(null);
   const leftFrameRef = useRef(null);
   const rightFrameRef = useRef(null);
@@ -153,16 +171,20 @@ export default function App() {
     setVisibility((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
 
-  const dispatchKey = useCallback((type, key) => {
-    const evt = new KeyboardEvent(type, {
-      key,
-      code: key.length === 1 ? `Key${key.toUpperCase()}` : key,
-      bubbles: true,
-      cancelable: true,
-    });
-    evt._synthetic = true;
-    window.dispatchEvent(evt);
+  const isElectron = !!window.electronAPI?.isElectron;
+
+  // --- Keybinds: single source of truth ---
+  const [keybinds, setKeybinds] = useState(readKeybinds);
+  const keybindsRef = useRef(keybinds);
+  keybindsRef.current = keybinds;
+
+  const handleKeybindsChange = useCallback((newBinds) => {
+    setKeybinds(newBinds);
+    try { localStorage.setItem(KEYBINDS_KEY, JSON.stringify(newBinds)); } catch {}
   }, []);
+
+  // --- Key server ---
+  const { connected: keyServerConnected, sendKey } = useKeyServer();
 
   const handleButtonDown = useCallback((buttonName) => {
     setActiveButtons((prev) => new Set(prev).add(buttonName));
@@ -170,9 +192,9 @@ export default function App() {
       { id: Date.now(), action: 'press', button: buttonName },
       ...prev.slice(0, 49),
     ]);
-    const bind = keybindRef.current?.[buttonName];
-    if (bind?.key) dispatchKey('keydown', bind.key);
-  }, [dispatchKey]);
+    const bind = keybindsRef.current[buttonName];
+    if (bind?.key) sendKey('keydown', bind.key);
+  }, [sendKey]);
 
   const handleButtonUp = useCallback((buttonName) => {
     setActiveButtons((prev) => {
@@ -184,12 +206,13 @@ export default function App() {
       { id: Date.now(), action: 'release', button: buttonName },
       ...prev.slice(0, 49),
     ]);
-    const bind = keybindRef.current?.[buttonName];
-    if (bind?.key) dispatchKey('keyup', bind.key);
-  }, [dispatchKey]);
+    const bind = keybindsRef.current[buttonName];
+    if (bind?.key) sendKey('keyup', bind.key);
+  }, [sendKey]);
 
-  const { updateBinds, bindsRef: keybindRef } = useKeybindListener(handleButtonDown, handleButtonUp);
+  useKeybindListener(keybindsRef, handleButtonDown, handleButtonUp);
 
+  // --- Layout drag & snap ---
   const handleCtrlDragStart = useCallback((key, e) => {
     if (!configMode) return;
     e.preventDefault();
@@ -200,20 +223,39 @@ export default function App() {
   }, [configMode]);
 
   useEffect(() => {
+    const clampY = (candidateY, key) => {
+      const dragEl = frameRefs.current[key]?.current;
+      const headerEl = headerRef.current;
+      if (!dragEl || !headerEl) return candidateY;
+
+      const elRect = dragEl.getBoundingClientRect();
+      const curY = layoutRef.current[key].y;
+      const minTop = headerEl.getBoundingClientRect().bottom;
+      const maxBottom = window.innerHeight;
+
+      const predictedTop = elRect.top + (candidateY - curY);
+      const predictedBottom = elRect.bottom + (candidateY - curY);
+
+      if (predictedTop < minTop) return curY + (minTop - elRect.top);
+      if (predictedBottom > maxBottom) return curY + (maxBottom - elRect.bottom);
+      return candidateY;
+    };
+
     const onMove = (e) => {
       const d = dragging.current;
       if (!d) return;
       e.preventDefault();
       const { x, y } = getClientPos(e);
       const rawX = x - d.startX;
-      const rawY = y - d.startY;
+      const rawY = clampY(y - d.startY, d.key);
 
       const prev = layoutRef.current;
       const nextLayout = { ...prev, [d.key]: { ...prev[d.key], x: rawX, y: rawY } };
 
       const { x: sx, y: sy, guides: g } = calcCtrlSnaps(d.key, nextLayout, frameRefs.current, prev);
+      const clampedY = clampY(sy, d.key);
       setCtrlGuides(g);
-      setLayout({ ...nextLayout, [d.key]: { ...nextLayout[d.key], x: sx, y: sy } });
+      setLayout({ ...nextLayout, [d.key]: { ...nextLayout[d.key], x: sx, y: clampedY } });
     };
     const onEnd = () => {
       if (dragging.current) {
@@ -251,7 +293,8 @@ export default function App() {
     layoutSnapshot.current = structuredClone(layout);
     setConfigMode(true);
     setSettingsOpen(false);
-  }, [layout]);
+    if (isElectron) window.electronAPI.setFocusable(false);
+  }, [layout, isElectron]);
 
   const applyConfig = useCallback(() => {
     layoutSnapshot.current = null;
@@ -275,7 +318,28 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="app-header">
+      {isElectron && (
+        <div className="titlebar">
+          <span className="titlebar-title">Typhoon Controller</span>
+          <div className="titlebar-controls">
+            <button
+              className="titlebar-btn titlebar-minimize"
+              onClick={() => window.electronAPI.minimize()}
+              aria-label="Minimize"
+            >
+              <svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 6h8" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
+            </button>
+            <button
+              className="titlebar-btn titlebar-close"
+              onClick={() => window.electronAPI.close()}
+              aria-label="Close"
+            >
+              <svg viewBox="0 0 12 12" width="12" height="12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
+            </button>
+          </div>
+        </div>
+      )}
+      <header ref={headerRef} className="app-header">
         <div className="header-row">
           <div className="header-text">
             <h1 className="app-title">
@@ -285,7 +349,11 @@ export default function App() {
           </div>
           <button
             className={`config-toggle ${settingsOpen ? 'active' : ''}`}
-            onClick={() => setSettingsOpen((v) => !v)}
+            onClick={() => {
+              const next = !settingsOpen;
+              setSettingsOpen(next);
+              if (isElectron) window.electronAPI.setFocusable(next);
+            }}
           >
             <svg viewBox="0 0 24 24" className="config-icon" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
@@ -293,18 +361,33 @@ export default function App() {
             </svg>
             Settings
           </button>
+          <span
+            className={`key-server-status ${keyServerConnected ? 'connected' : ''}`}
+            title={keyServerConnected ? 'Key server connected' : 'Key server disconnected — OS-level keys unavailable'}
+          >
+            <span className="key-server-dot" />
+            {keyServerConnected ? 'Keys Active' : 'Keys Offline'}
+            {' \u00b7 '}
+            {Object.keys(keybinds).length} binds
+          </span>
         </div>
       </header>
 
       <SettingsPanel
         isOpen={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
+        onClose={() => {
+          setSettingsOpen(false);
+          if (isElectron) window.electronAPI.setFocusable(false);
+        }}
         configMode={configMode}
         onEnterConfig={enterConfigMode}
         onResetLayout={resetLayout}
         visibility={visibility}
         onToggleVisibility={toggleControllerVisibility}
-        onKeybindsChange={updateBinds}
+        keybinds={keybinds}
+        onKeybindsChange={handleKeybindsChange}
+        layout={layout}
+        onLayoutChange={setLayout}
       />
 
       {ctrlGuides.map((g, i) => (

@@ -7,8 +7,8 @@ const IMG_SRC = '/right-controller.png?v=4';
 const STORAGE_KEY = 'typhoon-right-config-v3';
 
 const DEFAULTS = {
-  middle:  { top: 2.1154485224279035, left: 32.769230769230774, size: 35 },
-  trigger: { top: -6.352220501028804, left: 25, width: 50, height: 7 },
+  middle:  { top: 2.12, left: 32.77, size: 35 },
+  trigger: { top: -13.15, left: 25, width: 50, height: 7 },
 };
 
 function loadConfig() {
@@ -21,6 +21,16 @@ function loadConfig() {
 
 function saveConfig(config) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+}
+
+function useConfigReload(setConfig) {
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.detail?.key === STORAGE_KEY) setConfig(loadConfig());
+    };
+    window.addEventListener('btn-config-update', handler);
+    return () => window.removeEventListener('btn-config-update', handler);
+  }, [setConfig]);
 }
 
 function useButtonHandlers(buttonName, onButtonDown, onButtonUp, disabled) {
@@ -76,6 +86,7 @@ function ControllerButton({ name, label, className, isActive, onButtonDown, onBu
 
 export default function LeftController({ activeButtons, onButtonDown, onButtonUp, configMode }) {
   const [positions, setPositions] = useState(loadConfig);
+  useConfigReload(setPositions);
   const [guides, setGuides] = useState([]);
   const containerRef = useRef(null);
   const dragging = useRef(null);

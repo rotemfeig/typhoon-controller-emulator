@@ -3,19 +3,27 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
-    "dev": "vite",
+    "dev": "concurrently -n vite,keys -c cyan,green \"vite\" \"node server/key-server.js\"",
+    "dev:ui": "vite",
+    "dev:keys": "node server/key-server.js",
+    "electron": "concurrently -n vite,keys,electron -c cyan,green,magenta \"vite\" \"node server/key-server.js\" \"electron .\"",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@nut-tree-fork/nut-js": "^4.2.6",
+    "concurrently": "^9.2.1",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "ws": "^8.19.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^40.6.1",
     "vite": "^6.0.5"
   }
 }

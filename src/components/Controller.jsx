@@ -6,10 +6,10 @@ const STORAGE_KEY = 'typhoon-btn-config-v4';
 const DPAD_DIRECTIONS = ['up', 'down', 'left', 'right'];
 
 const DEFAULTS = {
-  push:    { top: 13.62895473560718, left: 8.000000000000002, size: 14 },
-  dpad:    { top: 17.503180167413519, left: 38, size: 23 },
-  action:  { top: 16.735378440548164, left: 75.30709230769229, size: 12.5 },
-  trigger: { top: 11.832214651990421, left: 25, width: 50, height: 7 },
+  push:    { top: 14.3, left: 8.42, size: 18.5 },
+  dpad:    { top: 8.45, left: 37.58, size: 24 },
+  action:  { top: 16.74, left: 75.31, size: 12.5 },
+  trigger: { top: -12.74, left: 24.58, width: 50, height: 7 },
 };
 
 function loadConfig() {
@@ -22,6 +22,16 @@ function loadConfig() {
 
 function saveConfig(config) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+}
+
+function useConfigReload(setConfig) {
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.detail?.key === STORAGE_KEY) setConfig(loadConfig());
+    };
+    window.addEventListener('btn-config-update', handler);
+    return () => window.removeEventListener('btn-config-update', handler);
+  }, [setConfig]);
 }
 
 function useButtonHandlers(buttonName, onButtonDown, onButtonUp, disabled) {
@@ -77,6 +87,7 @@ function ControllerButton({ name, label, className, isActive, onButtonDown, onBu
 
 export default function Controller({ activeButtons, onButtonDown, onButtonUp, configMode }) {
   const [positions, setPositions] = useState(loadConfig);
+  useConfigReload(setPositions);
   const [guides, setGuides] = useState([]);
   const containerRef = useRef(null);
   const dragging = useRef(null);
