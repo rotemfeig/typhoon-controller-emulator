@@ -115,7 +115,10 @@ wss.on('connection', (ws) => {
         heldKeys.add(nutKey);
         await keyboard.pressKey(nutKey);
         repeatingKeys.set(msg.key, setInterval(async () => {
-          try { await keyboard.pressKey(nutKey); } catch { /* ignore */ }
+          try {
+            await keyboard.releaseKey(nutKey);
+            await keyboard.pressKey(nutKey);
+          } catch { /* ignore */ }
         }, REPEAT_INTERVAL_MS));
       } else if (msg.type === 'repeat_stop') {
         stopRepeat(msg.key);
