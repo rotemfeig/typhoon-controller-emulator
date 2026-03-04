@@ -13,6 +13,14 @@ const KEYBINDS_KEY = 'typhoon-keybinds-v2';
 const VISIBILITY_KEY = 'typhoon-ctrl-visibility-v1';
 const VISIBILITY_DEFAULTS = { pop: true, left: true, right: true };
 
+const DEFAULT_KEYBINDS = {
+  'p-action':    { key: 't', mode: 'press' },
+  'p-joy-up':    { key: 'w', mode: 'press' },
+  'p-joy-down':  { key: 's', mode: 'press' },
+  'p-joy-left':  { key: 'a', mode: 'press' },
+  'p-joy-right': { key: 'd', mode: 'press' },
+};
+
 function readKeybinds() {
   try {
     const raw = localStorage.getItem(KEYBINDS_KEY);
@@ -26,7 +34,7 @@ function readKeybinds() {
       return out;
     }
   } catch { /* ignore */ }
-  return {};
+  return { ...DEFAULT_KEYBINDS };
 }
 
 function loadVisibility() {
@@ -39,9 +47,9 @@ function loadVisibility() {
 
 function getLayoutDefaults() {
   return {
-    pop:   { x: -202.79, y: 42.69, scale: 0.73 },
-    left:  { x: -106.68, y: 42.69, scale: 1 },
-    right: { x: 40.54,   y: 42.69, scale: 0.85 },
+    pop:   { x: -198.79, y: -36.32, scale: 0.85 },
+    left:  { x: -89.32,  y: -29.58, scale: 1 },
+    right: { x: 56.54,   y: -36.32, scale: 0.85 },
   };
 }
 
@@ -193,7 +201,10 @@ export default function App() {
       ...prev.slice(0, 49),
     ]);
     const bind = keybindsRef.current[buttonName];
-    if (bind?.key) sendKey('keydown', bind.key);
+    if (bind?.key) {
+      const type = buttonName.startsWith('p-joy-') ? 'repeat_start' : 'keydown';
+      sendKey(type, bind.key);
+    }
   }, [sendKey]);
 
   const handleButtonUp = useCallback((buttonName) => {
@@ -207,7 +218,10 @@ export default function App() {
       ...prev.slice(0, 49),
     ]);
     const bind = keybindsRef.current[buttonName];
-    if (bind?.key) sendKey('keyup', bind.key);
+    if (bind?.key) {
+      const type = buttonName.startsWith('p-joy-') ? 'repeat_stop' : 'keyup';
+      sendKey(type, bind.key);
+    }
   }, [sendKey]);
 
   useKeybindListener(keybindsRef, handleButtonDown, handleButtonUp);

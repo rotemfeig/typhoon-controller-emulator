@@ -6,16 +6,23 @@ const STORAGE_KEY = 'typhoon-btn-config-v4';
 const DPAD_DIRECTIONS = ['up', 'down', 'left', 'right'];
 
 const DEFAULTS = {
-  push:    { top: 14.3, left: 8.42, size: 18.5 },
-  dpad:    { top: 8.45, left: 37.58, size: 24 },
-  action:  { top: 16.74, left: 75.31, size: 12.5 },
-  trigger: { top: -12.74, left: 24.58, width: 50, height: 7 },
+  push:    { top: 14.3, left: 8.42, size: 18.5, rotate: 0 },
+  dpad:    { top: 7.55, left: 37.33, size: 24, rotate: 0 },
+  action:  { top: 16.74, left: 75.31, size: 12.5, rotate: 0 },
+  trigger: { top: -11.67, left: 24.33, width: 50, height: 7, rotate: 0 },
 };
 
 function loadConfig() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      const merged = structuredClone(DEFAULTS);
+      for (const key of Object.keys(merged)) {
+        if (parsed[key]) merged[key] = { ...merged[key], ...parsed[key] };
+      }
+      return merged;
+    }
   } catch { /* ignore */ }
   return structuredClone(DEFAULTS);
 }
@@ -218,6 +225,7 @@ export default function Controller({ activeButtons, onButtonDown, onButtonUp, co
             left: `${p.trigger.left}%`,
             width: `${p.trigger.width}%`,
             height: `${p.trigger.height}%`,
+            transform: p.trigger.rotate ? `rotate(${p.trigger.rotate}deg)` : undefined,
           }}
           onMouseDown={(e) => handleDragStart('trigger', e)}
           onTouchStart={(e) => handleDragStart('trigger', e)}
@@ -246,6 +254,7 @@ export default function Controller({ activeButtons, onButtonDown, onButtonUp, co
             top: `${p.push.top}%`,
             left: `${p.push.left}%`,
             width: `${p.push.size}%`,
+            transform: p.push.rotate ? `rotate(${p.push.rotate}deg)` : undefined,
           }}
           onMouseDown={(e) => handleDragStart('push', e)}
           onTouchStart={(e) => handleDragStart('push', e)}
@@ -272,6 +281,7 @@ export default function Controller({ activeButtons, onButtonDown, onButtonUp, co
             top: `${p.dpad.top}%`,
             left: `${p.dpad.left}%`,
             width: `${p.dpad.size}%`,
+            transform: p.dpad.rotate ? `rotate(${p.dpad.rotate}deg)` : undefined,
           }}
           onMouseDown={(e) => handleDragStart('dpad', e)}
           onTouchStart={(e) => handleDragStart('dpad', e)}
@@ -305,6 +315,7 @@ export default function Controller({ activeButtons, onButtonDown, onButtonUp, co
             top: `${p.action.top}%`,
             left: `${p.action.left}%`,
             width: `${p.action.size}%`,
+            transform: p.action.rotate ? `rotate(${p.action.rotate}deg)` : undefined,
           }}
           onMouseDown={(e) => handleDragStart('action', e)}
           onTouchStart={(e) => handleDragStart('action', e)}
