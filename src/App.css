@@ -1,16 +1,76 @@
+/* ── Custom Title Bar (Electron) ── */
+.titlebar {
+  -webkit-app-region: drag;
+  position: sticky;
+  top: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px 0 12px;
+  background: rgba(6, 6, 18, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.titlebar-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+.titlebar-controls {
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.titlebar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.1s;
+}
+
+.titlebar-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.titlebar-close:hover {
+  background: rgba(220, 50, 50, 0.8);
+  color: #fff;
+}
+
 .app {
-  min-height: 100vh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0 1rem 140px;
+  padding: 0 clamp(0.5rem, 2vw, 2rem) 0;
+  overflow: hidden;
 }
 
 /* ── Header ── */
 .app-header {
   position: relative;
   text-align: center;
-  padding: 1.5rem 2rem 1rem;
+  padding: clamp(1rem, 2vh, 2rem) clamp(1rem, 3vw, 3rem) clamp(0.5rem, 1vh, 1rem);
   width: 100%;
 }
 
@@ -65,7 +125,7 @@
 }
 
 .app-subtitle {
-  font-size: 0.78rem;
+  font-size: clamp(0.6rem, 1vw, 0.9rem);
   font-weight: 300;
   letter-spacing: 0.25em;
   text-transform: uppercase;
@@ -79,11 +139,11 @@
   align-items: center;
   gap: 6px;
   font-family: 'Orbitron', monospace;
-  font-size: 0.65rem;
+  font-size: clamp(0.55rem, 0.8vw, 0.8rem);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 8px 16px;
+  padding: clamp(6px, 0.6vw, 12px) clamp(12px, 1.2vw, 24px);
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.04);
@@ -95,8 +155,8 @@
 }
 
 .config-icon {
-  width: 16px;
-  height: 16px;
+  width: clamp(14px, 1.2vw, 22px);
+  height: clamp(14px, 1.2vw, 22px);
   transition: transform 0.3s ease;
 }
 
@@ -117,6 +177,52 @@
   transform: rotate(90deg);
 }
 
+/* ── Key Server Status ── */
+.key-server-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(0.45rem, 0.65vw, 0.6rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 120, 100, 0.7);
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: clamp(4px, 0.4vw, 8px) clamp(8px, 0.8vw, 14px);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 100, 80, 0.2);
+  background: rgba(255, 80, 50, 0.05);
+  transition: all 0.3s ease;
+}
+
+.key-server-status.connected {
+  color: rgba(120, 230, 160, 0.85);
+  border-color: rgba(80, 200, 120, 0.25);
+  background: rgba(80, 200, 120, 0.05);
+}
+
+.key-server-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 100, 80, 0.7);
+  box-shadow: 0 0 6px rgba(255, 80, 50, 0.4);
+  transition: all 0.3s ease;
+}
+
+.key-server-status.connected .key-server-dot {
+  background: rgba(80, 220, 120, 0.9);
+  box-shadow: 0 0 8px rgba(80, 200, 120, 0.5);
+  animation: keyServerPulse 2s ease-in-out infinite;
+}
+
+@keyframes keyServerPulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(80, 200, 120, 0.4); }
+  50% { box-shadow: 0 0 12px rgba(80, 200, 120, 0.7); }
+}
+
 /* ── Main ── */
 .app-main {
   display: flex;
@@ -132,9 +238,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2rem;
+  gap: clamp(1rem, 2.5vw, 4rem);
   width: 100%;
-  padding-top: 1rem;
+  padding-top: clamp(0.5rem, 1.5vh, 2rem);
 }
 
 /* ── Controller Frame (draggable/scalable wrapper) ── */
@@ -183,6 +289,76 @@
   height: 1px;
   background: rgba(255, 100, 50, 0.8);
   box-shadow: 0 0 8px rgba(255, 100, 50, 0.5);
+}
+
+/* ── Config Action Bar ── */
+.config-bar {
+  position: fixed;
+  bottom: clamp(24px, 4vh, 48px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(10, 10, 28, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(100, 180, 255, 0.2);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(100, 160, 255, 0.06);
+  animation: configBarSlide 0.25s ease-out;
+}
+
+@keyframes configBarSlide {
+  from { transform: translateX(-50%) translateY(20px); opacity: 0; }
+  to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+.config-bar-apply {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(0.55rem, 0.75vw, 0.75rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(80, 200, 120, 0.45);
+  background: rgba(80, 200, 120, 0.15);
+  color: rgba(120, 230, 160, 0.95);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.config-bar-apply:hover {
+  border-color: rgba(80, 200, 120, 0.7);
+  background: rgba(80, 200, 120, 0.25);
+  color: rgba(160, 255, 190, 1);
+  box-shadow: 0 0 16px rgba(80, 200, 120, 0.15);
+}
+
+.config-bar-cancel {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(0.55rem, 0.75vw, 0.75rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 100, 80, 0.35);
+  background: rgba(255, 80, 50, 0.1);
+  color: rgba(255, 140, 120, 0.8);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.config-bar-cancel:hover {
+  border-color: rgba(255, 100, 80, 0.6);
+  background: rgba(255, 80, 50, 0.2);
+  color: rgba(255, 180, 160, 1);
+  box-shadow: 0 0 16px rgba(255, 80, 50, 0.12);
 }
 
 /* ── Responsive ── */

@@ -1,0 +1,196 @@
+/* ════════════════════════════════════════════
+   POP CONTROLLER LAYOUT
+   ════════════════════════════════════════════ */
+
+.pctrl-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.pctrl-container {
+  position: relative;
+  display: inline-block;
+  max-width: clamp(250px, 24vw, 520px);
+  width: 100%;
+  overflow: hidden;
+}
+
+.pctrl-image {
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.35));
+  width: calc(100% + 40%);
+  margin: -10% -14% -9% -20%;
+}
+
+/* ════════════════════════════════════════════
+   BUTTON ZONES
+   ════════════════════════════════════════════ */
+
+.pctrl-zone {
+  position: absolute;
+  aspect-ratio: 1;
+  z-index: 2;
+}
+
+.pctrl-zone-led,
+.pctrl-zone-action {
+  border-radius: 50%;
+}
+
+/* ════════════════════════════════════════════
+   CONFIG MODE
+   ════════════════════════════════════════════ */
+
+.pctrl-zone.configuring {
+  border: 2px dashed rgba(100, 180, 255, 0.6);
+  background: rgba(100, 180, 255, 0.08);
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.pctrl-zone.configuring:hover {
+  border-color: rgba(100, 180, 255, 0.9);
+  background: rgba(100, 180, 255, 0.14);
+}
+
+.pctrl-zone.configuring:active {
+  cursor: grabbing;
+  border-color: rgba(160, 210, 255, 1);
+  background: rgba(100, 180, 255, 0.2);
+}
+
+.pctrl-zone-label {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(0.4rem, 0.9vw, 0.6rem);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: rgba(130, 190, 255, 0.9);
+  text-shadow: 0 0 8px rgba(100, 160, 255, 0.4);
+  pointer-events: none;
+}
+
+/* ════════════════════════════════════════════
+   LED INDICATOR
+   ════════════════════════════════════════════ */
+
+.pctrl-led {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%,
+    rgba(180, 255, 190, 1) 0%,
+    rgba(100, 255, 120, 0.95) 30%,
+    rgba(50, 220, 70, 0.9) 60%,
+    rgba(20, 180, 40, 0.8) 100%);
+  box-shadow:
+    0 0 10px rgba(80, 255, 100, 0.7),
+    0 0 25px rgba(60, 240, 80, 0.55),
+    0 0 50px rgba(40, 220, 60, 0.35),
+    0 0 80px rgba(30, 200, 50, 0.2),
+    inset 0 1px 3px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+  animation: pctrl-led-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes pctrl-led-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 10px rgba(80, 255, 100, 0.7),
+      0 0 25px rgba(60, 240, 80, 0.55),
+      0 0 50px rgba(40, 220, 60, 0.35),
+      0 0 80px rgba(30, 200, 50, 0.2),
+      inset 0 1px 3px rgba(255, 255, 255, 0.45),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+  }
+  50% {
+    box-shadow:
+      0 0 14px rgba(80, 255, 100, 0.9),
+      0 0 35px rgba(60, 240, 80, 0.7),
+      0 0 70px rgba(40, 220, 60, 0.45),
+      0 0 110px rgba(30, 200, 50, 0.25),
+      inset 0 1px 3px rgba(255, 255, 255, 0.5),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* ════════════════════════════════════════════
+   INTERACTIVE BUTTONS
+   ════════════════════════════════════════════ */
+
+.pctrl-btn {
+  position: absolute;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.06s ease,
+              box-shadow 0.12s ease,
+              background 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pctrl-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* ── Red Action Button ── */
+
+.pctrl-btn-action {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 34%,
+    rgba(255, 90, 90, 0.55) 0%,
+    rgba(210, 35, 35, 0.5) 55%,
+    rgba(160, 15, 15, 0.55) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 180, 180, 0.2),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.15),
+    0 2px 8px rgba(180, 0, 0, 0.2);
+}
+
+.pctrl-btn-action:hover {
+  background: radial-gradient(circle at 36% 34%,
+    rgba(255, 110, 110, 0.65) 0%,
+    rgba(230, 45, 45, 0.6) 55%,
+    rgba(180, 20, 20, 0.6) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 200, 200, 0.25),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.15),
+    0 2px 14px rgba(200, 0, 0, 0.25),
+    0 0 20px rgba(255, 50, 50, 0.12);
+}
+
+.pctrl-btn-action.active {
+  transform: scale(0.89);
+  background: radial-gradient(circle at 36% 34%,
+    rgba(220, 60, 60, 0.55) 0%,
+    rgba(170, 20, 20, 0.5) 55%,
+    rgba(120, 8, 8, 0.55) 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.3),
+    0 0 24px rgba(255, 50, 50, 0.35),
+    0 0 50px rgba(255, 50, 50, 0.12);
+}
+
+/* ════════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════════ */
+
+@media (max-width: 480px) {
+  .pctrl-container {
+    max-width: 98vw;
+  }
+}

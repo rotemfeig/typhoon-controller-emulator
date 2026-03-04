@@ -9,14 +9,13 @@
 html, body, #root {
   height: 100%;
   width: 100%;
+  overflow: hidden;
 }
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 30%, #16213e 60%, #0f3460 100%);
   color: #e0e0e0;
-  overflow-x: hidden;
-  min-height: 100vh;
 }
 
 ::selection {

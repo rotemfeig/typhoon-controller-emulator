@@ -1,15 +1,16 @@
 import './StatusPanel.css';
 
 const ALL_BUTTONS = [
-  { name: 'push', label: 'PUSH', color: '#8888aa' },
+  { name: 'p-action', label: 'P ACT', color: '#ff4444' },
+  { name: 'l-trigger', label: 'L TRIG', color: '#aaaacc' },
+  { name: 'push', label: 'L PUSH', color: '#8888aa' },
   { name: 'dpad-up', label: '▲', color: '#ddaa44' },
   { name: 'dpad-down', label: '▼', color: '#ddaa44' },
   { name: 'dpad-left', label: '◄', color: '#ddaa44' },
   { name: 'dpad-right', label: '►', color: '#ddaa44' },
-  { name: 'action', label: 'ACTION', color: '#ff4444' },
-  { name: 'l-trigger', label: 'L TRIG', color: '#aaaacc' },
-  { name: 'r-middle', label: 'R MID', color: '#8888aa' },
+  { name: 'action', label: 'L ACT', color: '#ff4444' },
   { name: 'r-trigger', label: 'R TRIG', color: '#aaaacc' },
+  { name: 'r-middle', label: 'R MID', color: '#8888aa' },
 ];
 
 export default function StatusPanel({ activeButtons, log }) {
@@ -43,23 +44,27 @@ export default function StatusPanel({ activeButtons, log }) {
           {log.length === 0 && (
             <p className="log-empty">Press any button to see events...</p>
           )}
-          {log.map((entry) => (
-            <div key={entry.id} className={`log-entry log-${entry.action}`}>
-              <span className="log-time">
-                {new Date(entry.id).toLocaleTimeString('en-US', {
-                  hour12: false,
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  second: '2-digit',
-                  fractionalSecondDigits: 3,
-                })}
-              </span>
-              <span className={`log-badge ${entry.action}`}>
-                {entry.action === 'press' ? '↓' : '↑'}
-              </span>
-              <span className="log-button">{entry.button}</span>
-            </div>
-          ))}
+          {log.map((entry) => {
+            const btnInfo = ALL_BUTTONS.find((b) => b.name === entry.button);
+            const displayName = btnInfo ? btnInfo.label : entry.button;
+            return (
+              <div key={entry.id} className={`log-entry log-${entry.action}`}>
+                <span className="log-time">
+                  {new Date(entry.id).toLocaleTimeString('en-US', {
+                    hour12: false,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    fractionalSecondDigits: 3,
+                  })}
+                </span>
+                <span className={`log-badge ${entry.action}`}>
+                  {entry.action === 'press' ? '↓' : '↑'}
+                </span>
+                <span className="log-button">{displayName}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

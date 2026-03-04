@@ -1,42 +1,24 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import './SettingsPanel.css';
 
-const KEYBINDS_KEY = 'typhoon-keybinds-v2';
+const BTN_CONFIG_KEYS = [
+  { storageKey: 'typhoon-btn-config-v4', label: 'Left Controller Buttons' },
+  { storageKey: 'typhoon-right-config-v3', label: 'Right Controller Buttons' },
+  { storageKey: 'typhoon-pop-config-v1', label: 'Pop Controller Buttons' },
+];
 
 const ALL_BUTTONS = [
-  { name: 'push', label: 'Push' },
+  { name: 'l-trigger', label: 'Left Trigger' },
+  { name: 'push', label: 'Left Push' },
   { name: 'dpad-up', label: 'D-Pad Up' },
   { name: 'dpad-down', label: 'D-Pad Down' },
   { name: 'dpad-left', label: 'D-Pad Left' },
   { name: 'dpad-right', label: 'D-Pad Right' },
-  { name: 'action', label: 'Action' },
-  { name: 'l-trigger', label: 'Left Trigger' },
-  { name: 'r-middle', label: 'Right Middle' },
+  { name: 'action', label: 'Left Action' },
   { name: 'r-trigger', label: 'Right Trigger' },
+  { name: 'r-middle', label: 'Right Middle' },
+  { name: 'p-action', label: 'Pop Action' },
 ];
-
-function loadKeybinds() {
-  try {
-    const saved = localStorage.getItem(KEYBINDS_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      const out = {};
-      for (const [btn, val] of Object.entries(parsed)) {
-        if (typeof val === 'string') {
-          out[btn] = { key: val, mode: 'press' };
-        } else if (val && val.key) {
-          out[btn] = { key: val.key, mode: val.mode || 'press' };
-        }
-      }
-      return out;
-    }
-  } catch { /* ignore */ }
-  return {};
-}
-
-function saveKeybinds(binds) {
-  localStorage.setItem(KEYBINDS_KEY, JSON.stringify(binds));
-}
 
 function formatKey(key) {
   if (!key) return '';
@@ -45,77 +27,239 @@ function formatKey(key) {
   return key;
 }
 
-export function useKeybindListener(onButtonDown, onButtonUp) {
-  const bindsRef = useRef(loadKeybinds());
-  const pressedRef = useRef(new Set());
+const CONTROLLERS = [
+  { key: 'pop', label: 'Pop Controller' },
+  { key: 'left', label: 'Left Controller' },
+  { key: 'right', label: 'Right Controller' },
+];
 
-  const updateBinds = useCallback((newBinds) => {
-    bindsRef.current = newBinds;
+function loadBtnConfigs() {
+  return BTN_CONFIG_KEYS.map(({ storageKey, label }) => {
+    let config = {};
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) config = JSON.parse(raw);
+    } catch { /* ignore */ }
+    return { storageKey, label, config };
+  });
+}
+
+function round2(v) {
+  return typeof v === 'number' ? Math.round(v * 100) / 100 : v;
+}
+
+function buildExportData(layout, btnGroups, keybinds, visibility) {
+  return {
+    controllers: Object.fromEntries(
+      Object.entries(layout || {}).map(([k, v]) => [
+        k, { x: round2(v.x), y: round2(v.y), scale: round2(v.scale) },
+      ])
+    ),
+    buttonPositions: Object.fromEntries(
+      btnGroups.map(({ label, config }) => [
+        label,
+        Object.fromEntries(
+          Object.entries(config).map(([btn, pos]) => [
+            btn,
+            { top: round2(pos.top), left: round2(pos.left),
+              ...(pos.size != null ? { size: round2(pos.size) } : {}),
+              ...(pos.width != null ? { width: round2(pos.width) } : {}),
+              ...(pos.height != null ? { height: round2(pos.height) } : {}) },
+          ])
+        ),
+      ])
+    ),
+    keybinds,
+    visibility,
+  };
+}
+
+function LayoutDataTab({ layout, onLayoutChange, keybinds, visibility }) {
+  const [btnGroups, setBtnGroups] = useState(loadBtnConfigs);
+  const [copied, setCopied] = useState(false);
+
+  const handleCtrlChange = useCallback((ctrl, prop, raw) => {
+    const value = parseFloat(raw);
+    if (!Number.isFinite(value)) return;
+    onLayoutChange((prev) => ({
+      ...prev,
+      [ctrl]: { ...prev[ctrl], [prop]: value },
+    }));
+  }, [onLayoutChange]);
+
+  const handleBtnChange = useCallback((groupIdx, btnName, prop, raw) => {
+    const value = parseFloat(raw);
+    if (!Number.isFinite(value)) return;
+    setBtnGroups((prev) => {
+      const updated = prev.map((g, i) => {
+        if (i !== groupIdx) return g;
+        const newConfig = { ...g.config, [btnName]: { ...g.config[btnName], [prop]: value } };
+        localStorage.setItem(g.storageKey, JSON.stringify(newConfig));
+        window.dispatchEvent(new CustomEvent('btn-config-update', { detail: { key: g.storageKey } }));
+        return { ...g, config: newConfig };
+      });
+      return updated;
+    });
   }, []);
 
+  const allData = useMemo(
+    () => buildExportData(layout, btnGroups, keybinds, visibility),
+    [layout, btnGroups, keybinds, visibility]
+  );
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(JSON.stringify(allData, null, 2))
+      .then(() => setCopied(true))
+      .catch(() => {});
+  };
+
+  const CTRL_FIELDS = [
+    { prop: 'x', label: 'X', step: 1 },
+    { prop: 'y', label: 'Y', step: 1 },
+    { prop: 'scale', label: 'Scale', step: 0.01 },
+  ];
+
+  const BTN_FIELDS = [
+    { prop: 'top', label: 'Top', step: 0.5 },
+    { prop: 'left', label: 'Left', step: 0.5 },
+    { prop: 'size', label: 'Size', step: 0.5 },
+    { prop: 'width', label: 'W', step: 0.5 },
+    { prop: 'height', label: 'H', step: 0.5 },
+  ];
+
+  return (
+    <div className="settings-data">
+      <p className="settings-desc">
+        Edit values directly or copy the full configuration as JSON.
+      </p>
+
+      <div className="data-sections">
+        <DataSection title="Controller Positions">
+          {Object.entries(layout || {}).map(([name, pos]) => (
+            <div key={name} className="data-card">
+              <span className="data-card-label">{name}</span>
+              <div className="data-card-values">
+                {CTRL_FIELDS.map((f) => (
+                  <EditableValue
+                    key={f.prop}
+                    label={f.label}
+                    value={round2(pos[f.prop])}
+                    step={f.step}
+                    onChange={(v) => handleCtrlChange(name, f.prop, v)}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </DataSection>
+
+        {btnGroups.map((group, gi) => (
+          <DataSection key={group.storageKey} title={group.label}>
+            {Object.entries(group.config).map(([btn, pos]) => (
+              <div key={btn} className="data-card">
+                <span className="data-card-label">{btn}</span>
+                <div className="data-card-values">
+                  {BTN_FIELDS.filter((f) => pos[f.prop] != null).map((f) => (
+                    <EditableValue
+                      key={f.prop}
+                      label={f.label}
+                      value={round2(pos[f.prop])}
+                      step={f.step}
+                      onChange={(v) => handleBtnChange(gi, btn, f.prop, v)}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </DataSection>
+        ))}
+
+        {Object.keys(keybinds).length > 0 && (
+          <DataSection title="Keybinds (edit in Keybinds tab)">
+            {Object.entries(keybinds).map(([btn, val]) => (
+              <div key={btn} className="data-card data-card-inline">
+                <span className="data-card-label">{btn}</span>
+                <span className="data-card-val">{formatKey(val?.key)}</span>
+                <span className="data-card-mode">{val?.mode || 'press'}</span>
+              </div>
+            ))}
+          </DataSection>
+        )}
+      </div>
+
+      <button className={`data-copy-btn ${copied ? 'copied' : ''}`} onClick={handleCopy}>
+        {copied ? 'Copied!' : 'Copy JSON'}
+      </button>
+    </div>
+  );
+}
+
+function DataSection({ title, children }) {
+  return (
+    <div className="data-section">
+      <h4 className="data-section-title">{title}</h4>
+      <div className="data-section-body">{children}</div>
+    </div>
+  );
+}
+
+function EditableValue({ label, value, step, onChange }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(String(value));
+
   useEffect(() => {
-    const lookup = (keyStr) => {
-      for (const [btn, val] of Object.entries(bindsRef.current)) {
-        if (val?.key?.toLowerCase() === keyStr) return { btn, mode: val.mode || 'press' };
-      }
-      return null;
-    };
+    if (!editing) setDraft(String(value));
+  }, [value, editing]);
 
-    const onKeyDown = (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-      const match = lookup(e.key.toLowerCase());
-      if (!match) return;
-      if (match.mode === 'press' && !pressedRef.current.has(match.btn)) {
-        e.preventDefault();
-        pressedRef.current.add(match.btn);
-        onButtonDown(match.btn);
-      } else if (match.mode === 'release') {
-        e.preventDefault();
-        pressedRef.current.add(match.btn);
-      }
-    };
+  const commit = () => {
+    setEditing(false);
+    if (draft !== String(value)) onChange(draft);
+  };
 
-    const onKeyUp = (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-      const match = lookup(e.key.toLowerCase());
-      if (!match || !pressedRef.current.has(match.btn)) return;
-      e.preventDefault();
-      pressedRef.current.delete(match.btn);
-      if (match.mode === 'press') {
-        onButtonUp(match.btn);
-      } else {
-        onButtonDown(match.btn);
-        setTimeout(() => onButtonUp(match.btn), 80);
-      }
-    };
+  if (editing) {
+    return (
+      <span className="data-val-chip editing">
+        <span className="data-val-label">{label}</span>
+        <input
+          className="data-val-input"
+          type="number"
+          step={step}
+          value={draft}
+          autoFocus
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') commit();
+            if (e.key === 'Escape') { setEditing(false); setDraft(String(value)); }
+          }}
+        />
+      </span>
+    );
+  }
 
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-    };
-  }, [onButtonDown, onButtonUp]);
-
-  return updateBinds;
+  return (
+    <span className="data-val-chip clickable" onClick={() => setEditing(true)} title="Click to edit">
+      <span className="data-val-label">{label}</span>
+      <span className="data-val-num">{value}</span>
+    </span>
+  );
 }
 
 export default function SettingsPanel({
   isOpen,
   onClose,
   configMode,
-  onToggleConfig,
+  onEnterConfig,
   onResetLayout,
+  visibility,
+  onToggleVisibility,
+  keybinds,
+  onKeybindsChange,
+  layout,
+  onLayoutChange,
 }) {
   const [tab, setTab] = useState('configure');
-  const [keybinds, setKeybinds] = useState(loadKeybinds);
   const [listening, setListening] = useState(null);
-  const onUpdateBindsRef = useRef(null);
-
-  useEffect(() => {
-    saveKeybinds(keybinds);
-    if (onUpdateBindsRef.current) onUpdateBindsRef.current(keybinds);
-  }, [keybinds]);
 
   const handleKeyCapture = useCallback((e) => {
     e.preventDefault();
@@ -124,12 +268,14 @@ export default function SettingsPanel({
       setListening(null);
       return;
     }
-    setKeybinds((prev) => ({
-      ...prev,
-      [listening]: { key: e.key, mode: prev[listening]?.mode || 'press' },
-    }));
+    if (onKeybindsChange) {
+      onKeybindsChange({
+        ...keybinds,
+        [listening]: { key: e.key, mode: keybinds[listening]?.mode || 'press' },
+      });
+    }
     setListening(null);
-  }, [listening]);
+  }, [listening, keybinds, onKeybindsChange]);
 
   useEffect(() => {
     if (listening === null) return;
@@ -164,6 +310,12 @@ export default function SettingsPanel({
           >
             Keybinds
           </button>
+          <button
+            className={`settings-tab ${tab === 'data' ? 'active' : ''}`}
+            onClick={() => setTab('data')}
+          >
+            Layout Data
+          </button>
         </div>
 
         <div className="settings-body">
@@ -173,25 +325,42 @@ export default function SettingsPanel({
                 Toggle layout configuration mode to drag and resize buttons and controllers.
               </p>
               <div className="settings-row">
-                <span className="settings-label">Configuration Mode</span>
+                <span className="settings-label">Edit Layout</span>
                 <button
-                  className={`settings-toggle-btn ${configMode ? 'active' : ''}`}
-                  onClick={onToggleConfig}
+                  className="settings-toggle-btn"
+                  onClick={onEnterConfig}
                 >
-                  {configMode ? 'ON' : 'OFF'}
+                  Configure
                 </button>
               </div>
-              {configMode && (
-                <div className="settings-hint-box">
-                  <p>Buttons: drag to move, scroll to resize</p>
-                  <p>Controllers: drag border to move, scroll border to scale</p>
-                </div>
-              )}
               <div className="settings-row">
                 <span className="settings-label">Reset Layout</span>
                 <button className="settings-reset-btn" onClick={onResetLayout}>
                   Reset to Default
                 </button>
+              </div>
+
+              <div className="settings-section-divider" />
+              <h3 className="settings-section-title">Visible Controllers</h3>
+              <p className="settings-desc settings-desc-small">
+                Choose which controllers are displayed on screen.
+              </p>
+              <div className="ctrl-visibility-list">
+                {CONTROLLERS.map((ctrl) => {
+                  const isOn = visibility?.[ctrl.key] !== false;
+                  return (
+                    <div key={ctrl.key} className="ctrl-visibility-row">
+                      <span className="ctrl-visibility-label">{ctrl.label}</span>
+                      <button
+                        className={`ctrl-visibility-switch ${isOn ? 'on' : ''}`}
+                        onClick={() => onToggleVisibility(ctrl.key)}
+                        aria-label={`Toggle ${ctrl.label}`}
+                      >
+                        <span className="ctrl-visibility-knob" />
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -219,20 +388,20 @@ export default function SettingsPanel({
                       >
                         {listening === btn.name
                           ? 'Press a key...'
-                          : formatKey(bind?.key) || '—'}
+                          : formatKey(bind?.key) || '\u2014'}
                       </button>
                       <button
                         className={`keybind-mode ${!bind?.key ? 'disabled' : ''}`}
                         disabled={!bind?.key}
                         onClick={() => {
-                          if (!bind?.key) return;
-                          setKeybinds((prev) => ({
-                            ...prev,
+                          if (!bind?.key || !onKeybindsChange) return;
+                          onKeybindsChange({
+                            ...keybinds,
                             [btn.name]: {
-                              ...prev[btn.name],
-                              mode: prev[btn.name]?.mode === 'release' ? 'press' : 'release',
+                              ...keybinds[btn.name],
+                              mode: keybinds[btn.name]?.mode === 'release' ? 'press' : 'release',
                             },
-                          }));
+                          });
                         }}
                       >
                         {bind?.mode === 'release' ? 'Release' : 'Press'}
@@ -240,16 +409,15 @@ export default function SettingsPanel({
                       {bind?.key ? (
                         <button
                           className="keybind-clear"
-                          onClick={() =>
-                            setKeybinds((prev) => {
-                              const next = { ...prev };
-                              delete next[btn.name];
-                              return next;
-                            })
-                          }
+                          onClick={() => {
+                            if (!onKeybindsChange) return;
+                            const next = { ...keybinds };
+                            delete next[btn.name];
+                            onKeybindsChange(next);
+                          }}
                           aria-label="Clear"
                         >
-                          ×
+                          {'\u00d7'}
                         </button>
                       ) : (
                         <span className="keybind-clear-spacer" />
@@ -259,6 +427,15 @@ export default function SettingsPanel({
                 })}
               </div>
             </div>
+          )}
+
+          {tab === 'data' && (
+            <LayoutDataTab
+              layout={layout}
+              onLayoutChange={onLayoutChange}
+              keybinds={keybinds}
+              visibility={visibility}
+            />
           )}
         </div>
       </div>

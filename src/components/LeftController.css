@@ -14,7 +14,7 @@
 .lctrl-container {
   position: relative;
   display: inline-block;
-  max-width: 260px;
+  max-width: clamp(180px, 17vw, 400px);
   width: 100%;
   overflow: visible;
 }

@@ -180,27 +180,6 @@
   background: rgba(100, 180, 255, 0.06);
 }
 
-.settings-toggle-btn.active {
-  border-color: rgba(80, 200, 120, 0.5);
-  background: rgba(80, 200, 120, 0.12);
-  color: rgba(120, 230, 160, 0.95);
-  box-shadow: 0 0 12px rgba(80, 200, 120, 0.1);
-}
-
-.settings-hint-box {
-  background: rgba(100, 180, 255, 0.04);
-  border: 1px solid rgba(100, 180, 255, 0.1);
-  border-radius: 8px;
-  padding: 8px 12px;
-  margin-bottom: 8px;
-}
-
-.settings-hint-box p {
-  font-size: 0.62rem;
-  color: rgba(160, 200, 255, 0.55);
-  line-height: 1.6;
-}
-
 .settings-reset-btn {
   font-family: 'Orbitron', monospace;
   font-size: 0.55rem;
@@ -220,6 +199,91 @@
   background: rgba(255, 80, 50, 0.18);
   border-color: rgba(255, 120, 80, 0.6);
   color: rgba(255, 180, 160, 1);
+}
+
+/* ── Visible Controllers ── */
+.settings-section-divider {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  margin: 16px 0 12px;
+}
+
+.settings-section-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  margin-bottom: 6px;
+}
+
+.settings-desc-small {
+  font-size: 0.65rem;
+  margin-bottom: 10px;
+}
+
+.ctrl-visibility-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ctrl-visibility-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.ctrl-visibility-label {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.02em;
+}
+
+.ctrl-visibility-switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.ctrl-visibility-switch .ctrl-visibility-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  transition: all 0.2s ease;
+}
+
+.ctrl-visibility-switch.on {
+  border-color: rgba(80, 200, 120, 0.5);
+  background: rgba(80, 200, 120, 0.2);
+}
+
+.ctrl-visibility-switch.on .ctrl-visibility-knob {
+  left: 20px;
+  background: rgba(120, 230, 160, 0.95);
+  box-shadow: 0 0 6px rgba(80, 200, 120, 0.3);
+}
+
+.ctrl-visibility-switch:hover {
+  border-color: rgba(100, 180, 255, 0.3);
+}
+
+.ctrl-visibility-switch.on:hover {
+  border-color: rgba(80, 200, 120, 0.7);
 }
 
 /* ── Keybinds Tab ── */
@@ -350,6 +414,177 @@
 .keybind-mode.disabled {
   opacity: 0.3;
   cursor: default;
+}
+
+/* ── Layout Data Tab ── */
+.settings-data {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.data-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.data-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.data-section-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(140, 200, 255, 0.65);
+  margin: 0 0 4px;
+}
+
+.data-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.data-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.data-card-label {
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.02em;
+  min-width: 70px;
+}
+
+.data-card-values {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.data-val-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(100, 180, 255, 0.06);
+  border: 1px solid rgba(100, 180, 255, 0.1);
+}
+
+.data-val-label {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.42rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(140, 200, 255, 0.5);
+}
+
+.data-val-num {
+  font-family: 'Inter', monospace;
+  font-size: 0.62rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.data-val-chip.clickable {
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.data-val-chip.clickable:hover {
+  background: rgba(100, 180, 255, 0.12);
+  border-color: rgba(100, 180, 255, 0.25);
+}
+
+.data-val-chip.editing {
+  background: rgba(100, 180, 255, 0.1);
+  border-color: rgba(100, 180, 255, 0.35);
+}
+
+.data-val-input {
+  width: 58px;
+  padding: 1px 4px;
+  border: none;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.3);
+  color: rgba(255, 255, 255, 0.9);
+  font-family: 'Inter', monospace;
+  font-size: 0.62rem;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.data-val-input::-webkit-outer-spin-button,
+.data-val-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.data-card-inline {
+  gap: 10px;
+}
+
+.data-card-val {
+  font-family: 'Inter', monospace;
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(100, 180, 255, 0.06);
+  border: 1px solid rgba(100, 180, 255, 0.1);
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-left: auto;
+}
+
+.data-card-mode {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.45rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(140, 200, 255, 0.5);
+  text-transform: uppercase;
+}
+
+.data-copy-btn {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 9px 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(100, 180, 255, 0.25);
+  background: rgba(100, 180, 255, 0.08);
+  color: rgba(140, 200, 255, 0.85);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 4px;
+  align-self: stretch;
+}
+
+.data-copy-btn:hover {
+  border-color: rgba(100, 180, 255, 0.5);
+  background: rgba(100, 180, 255, 0.15);
+  color: rgba(180, 220, 255, 1);
+}
+
+.data-copy-btn.copied {
+  border-color: rgba(80, 200, 120, 0.5);
+  background: rgba(80, 200, 120, 0.12);
+  color: rgba(120, 230, 160, 0.95);
 }
 
 /* ── Responsive ── */
