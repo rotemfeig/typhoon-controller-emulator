@@ -19,6 +19,8 @@ const DEFAULT_KEYBINDS = {
   'p-joy-down':  { key: 's', mode: 'press' },
   'p-joy-left':  { key: 'a', mode: 'press' },
   'p-joy-right': { key: 'd', mode: 'press' },
+  'p-drag-up':   { key: 'g', mode: 'press' },
+  'p-drag-down': { key: 'h', mode: 'press' },
 };
 
 function readKeybinds() {
@@ -47,9 +49,9 @@ function loadVisibility() {
 
 function getLayoutDefaults() {
   return {
-    pop:   { x: -198.79, y: -36.32, scale: 0.85 },
-    left:  { x: -89.32,  y: -29.58, scale: 1 },
-    right: { x: 56.54,   y: -36.32, scale: 0.85 },
+    pop:   { x: -198.79, y: 23.96, scale: 0.85 },
+    left:  { x: -92.32,  y: 23.96, scale: 1 },
+    right: { x: 50.54,   y: 23.96, scale: 0.85 },
   };
 }
 
@@ -202,8 +204,8 @@ export default function App() {
     ]);
     const bind = keybindsRef.current[buttonName];
     if (bind?.key) {
-      const type = buttonName.startsWith('p-joy-') ? 'repeat_start' : 'keydown';
-      sendKey(type, bind.key);
+      const useRepeat = buttonName.startsWith('p-joy-') || buttonName.startsWith('p-drag-');
+      sendKey(useRepeat ? 'repeat_start' : 'keydown', bind.key);
     }
   }, [sendKey]);
 
@@ -219,8 +221,8 @@ export default function App() {
     ]);
     const bind = keybindsRef.current[buttonName];
     if (bind?.key) {
-      const type = buttonName.startsWith('p-joy-') ? 'repeat_stop' : 'keyup';
-      sendKey(type, bind.key);
+      const useRepeat = buttonName.startsWith('p-joy-') || buttonName.startsWith('p-drag-');
+      sendKey(useRepeat ? 'repeat_stop' : 'keyup', bind.key);
     }
   }, [sendKey]);
 

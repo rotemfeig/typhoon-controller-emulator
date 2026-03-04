@@ -7,30 +7,51 @@ const BTN_CONFIG_KEYS = [
   { storageKey: 'typhoon-pop-config-v1', label: 'Pop Controller Buttons' },
 ];
 
-const ALL_BUTTONS = [
-  { name: 'l-trigger', label: 'Left Trigger' },
-  { name: 'push', label: 'Left Push' },
-  { name: 'dpad-up', label: 'D-Pad Up' },
-  { name: 'dpad-down', label: 'D-Pad Down' },
-  { name: 'dpad-left', label: 'D-Pad Left' },
-  { name: 'dpad-right', label: 'D-Pad Right' },
-  { name: 'action', label: 'Left Action' },
-  { name: 'r-trigger', label: 'Right Trigger' },
-  { name: 'r-middle', label: 'Right Middle' },
-  { name: 'p-action', label: 'Pop Action' },
-  { name: 'p-lever-up', label: 'Pop Lever Up' },
-  { name: 'p-lever-down', label: 'Pop Lever Down' },
-  { name: 'p-lever-right', label: 'Pop Lever Right' },
-  { name: 'p-lever-left', label: 'Pop Lever Left' },
-  { name: 'p-dpad-up', label: 'Pop D-Pad Up' },
-  { name: 'p-dpad-down', label: 'Pop D-Pad Down' },
-  { name: 'p-dpad-left', label: 'Pop D-Pad Left' },
-  { name: 'p-dpad-right', label: 'Pop D-Pad Right' },
-  { name: 'p-dpad-center', label: 'Pop D-Pad Center' },
-  { name: 'p-joy-up', label: 'Pop Joy Up' },
-  { name: 'p-joy-down', label: 'Pop Joy Down' },
-  { name: 'p-joy-left', label: 'Pop Joy Left' },
-  { name: 'p-joy-right', label: 'Pop Joy Right' },
+const KEYBIND_GROUPS = [
+  {
+    title: 'Pop Controller',
+    buttons: [
+      { name: 'p-action', label: 'Action' },
+      { name: 'p-lever-up', label: 'Lever Up' },
+      { name: 'p-lever-down', label: 'Lever Down' },
+      { name: 'p-lever-right', label: 'Lever Right' },
+      { name: 'p-lever-left', label: 'Lever Left' },
+      { name: 'p-dpad-up', label: 'D-Pad Up' },
+      { name: 'p-dpad-down', label: 'D-Pad Down' },
+      { name: 'p-dpad-left', label: 'D-Pad Left' },
+      { name: 'p-dpad-right', label: 'D-Pad Right' },
+      { name: 'p-dpad-center', label: 'D-Pad Center' },
+      { name: 'p-joy-up', label: 'Joystick Up' },
+      { name: 'p-joy-down', label: 'Joystick Down' },
+      { name: 'p-joy-left', label: 'Joystick Left' },
+      { name: 'p-joy-right', label: 'Joystick Right' },
+      { name: 'p-back-bottom', label: 'Back Bottom' },
+      { name: 'p-drag-up', label: 'Drag Lever Left' },
+      { name: 'p-drag-down', label: 'Drag Lever Right' },
+      { name: 'p-lever3-up', label: 'Lever 3 Up' },
+      { name: 'p-lever3-down', label: 'Lever 3 Down' },
+      { name: 'p-toggle', label: 'Toggle Switch' },
+    ],
+  },
+  {
+    title: 'Left Controller',
+    buttons: [
+      { name: 'l-trigger', label: 'Trigger' },
+      { name: 'push', label: 'Push' },
+      { name: 'dpad-up', label: 'D-Pad Up' },
+      { name: 'dpad-down', label: 'D-Pad Down' },
+      { name: 'dpad-left', label: 'D-Pad Left' },
+      { name: 'dpad-right', label: 'D-Pad Right' },
+      { name: 'action', label: 'Action' },
+    ],
+  },
+  {
+    title: 'Right Controller',
+    buttons: [
+      { name: 'r-trigger', label: 'Trigger' },
+      { name: 'r-middle', label: 'Middle' },
+    ],
+  },
 ];
 
 function formatKey(key) {
@@ -275,6 +296,7 @@ export default function SettingsPanel({
 }) {
   const [tab, setTab] = useState('configure');
   const [listening, setListening] = useState(null);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
 
   const handleKeyCapture = useCallback((e) => {
     e.preventDefault();
@@ -385,62 +407,82 @@ export default function SettingsPanel({
               <p className="settings-desc">
                 Click a key slot and press any key to bind it. Press <kbd>Esc</kbd> to cancel.
               </p>
-              <div className="keybind-list">
-                <div className="keybind-header">
-                  <span className="keybind-col-label">Button</span>
-                  <span className="keybind-col-label">Key</span>
-                  <span className="keybind-col-label">Trigger</span>
-                  <span className="keybind-col-spacer" />
+              {KEYBIND_GROUPS.map((group) => (
+                <div key={group.title} className="keybind-group">
+                  <h4 className="keybind-group-title">{group.title}</h4>
+                  <div className="keybind-list">
+                    <div className="keybind-header">
+                      <span className="keybind-col-label">Button</span>
+                      <span className="keybind-col-label">Key</span>
+                      <span className="keybind-col-spacer" />
+                    </div>
+                    {group.buttons.map((btn) => {
+                      const bind = keybinds[btn.name];
+                      return (
+                        <div key={btn.name} className="keybind-row">
+                          <span className="keybind-label">{btn.label}</span>
+                          <button
+                            className={`keybind-key ${listening === btn.name ? 'listening' : ''}`}
+                            onClick={() => setListening(btn.name)}
+                          >
+                            {listening === btn.name
+                              ? 'Press a key...'
+                              : formatKey(bind?.key) || '\u2014'}
+                          </button>
+                          {bind?.key ? (
+                            <button
+                              className="keybind-clear"
+                              onClick={() => {
+                                if (!onKeybindsChange) return;
+                                const next = { ...keybinds };
+                                delete next[btn.name];
+                                onKeybindsChange(next);
+                              }}
+                              aria-label="Clear"
+                            >
+                              {'\u00d7'}
+                            </button>
+                          ) : (
+                            <span className="keybind-clear-spacer" />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-                {ALL_BUTTONS.map((btn) => {
-                  const bind = keybinds[btn.name];
-                  return (
-                    <div key={btn.name} className="keybind-row">
-                      <span className="keybind-label">{btn.label}</span>
+              ))}
+              <button
+                className="keybind-reset-all"
+                onClick={() => setShowResetConfirm(true)}
+              >
+                Reset All Keybinds
+              </button>
+
+              {showResetConfirm && (
+                <div className="confirm-overlay" onClick={() => setShowResetConfirm(false)}>
+                  <div className="confirm-dialog" onClick={(e) => e.stopPropagation()}>
+                    <p className="confirm-message">Are you sure you want to reset all keybinds?</p>
+                    <p className="confirm-sub">This cannot be undone.</p>
+                    <div className="confirm-actions">
                       <button
-                        className={`keybind-key ${listening === btn.name ? 'listening' : ''}`}
-                        onClick={() => setListening(btn.name)}
+                        className="confirm-btn confirm-btn-cancel"
+                        onClick={() => setShowResetConfirm(false)}
                       >
-                        {listening === btn.name
-                          ? 'Press a key...'
-                          : formatKey(bind?.key) || '\u2014'}
+                        Cancel
                       </button>
                       <button
-                        className={`keybind-mode ${!bind?.key ? 'disabled' : ''}`}
-                        disabled={!bind?.key}
+                        className="confirm-btn confirm-btn-confirm"
                         onClick={() => {
-                          if (!bind?.key || !onKeybindsChange) return;
-                          onKeybindsChange({
-                            ...keybinds,
-                            [btn.name]: {
-                              ...keybinds[btn.name],
-                              mode: keybinds[btn.name]?.mode === 'release' ? 'press' : 'release',
-                            },
-                          });
+                          if (onKeybindsChange) onKeybindsChange({});
+                          setShowResetConfirm(false);
                         }}
                       >
-                        {bind?.mode === 'release' ? 'Release' : 'Press'}
+                        Reset
                       </button>
-                      {bind?.key ? (
-                        <button
-                          className="keybind-clear"
-                          onClick={() => {
-                            if (!onKeybindsChange) return;
-                            const next = { ...keybinds };
-                            delete next[btn.name];
-                            onKeybindsChange(next);
-                          }}
-                          aria-label="Clear"
-                        >
-                          {'\u00d7'}
-                        </button>
-                      ) : (
-                        <span className="keybind-clear-spacer" />
-                      )}
                     </div>
-                  );
-                })}
-              </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
