@@ -9,10 +9,11 @@ import './Controller.css';
 const DPAD_DIRECTIONS = ['up', 'down', 'left', 'right'];
 
 const DEFAULTS = {
-  push:    { top: 13.62895473569718, left: 8, size: 19, rotate: 0 },
-  dpad:    { top: 7.593480167413519, left: 38, size: 23, rotate: 0 },
-  action:  { top: 16.735378440548164, left: 75.30769230769229, size: 12.5, rotate: 0 },
-  trigger: { top: -10.79674008370676, left: 25, width: 50, height: 7, rotate: 0 },
+  push:    { top: 13.17, left: 7.16, size: 21, rotate: 0 },
+  dpad:    { top: 7.55, left: 37.33, size: 24, rotate: 0 },
+  action:  { top: 16.74, left: 75.31, size: 12.5, rotate: 0 },
+  trigger: { top: -11.67, left: 24.33, width: 50, height: 7, rotate: 0 },
+  bottom:  { top: 78.79, left: 3.6, size: 10, rotate: 0 },
 };
 
 export default function Controller({ activeButtons, onButtonDown, onButtonUp, configMode }: ControllerProps) {
@@ -142,6 +143,34 @@ export default function Controller({ activeButtons, onButtonDown, onButtonUp, co
               </ControllerButton>
             ))
           }
+        </div>
+
+        {/* Bottom Button */}
+        <div
+          className={`btn-zone zone-bottom ${configMode ? 'configuring' : ''}`}
+          style={{
+            top: `${p.bottom.top}%`,
+            left: `${p.bottom.left}%`,
+            width: `${p.bottom.size}%`,
+            transform: p.bottom.rotate ? `rotate(${p.bottom.rotate}deg)` : undefined,
+          }}
+          onMouseDown={(e) => handleDragStart('bottom', e)}
+          onTouchStart={(e) => handleDragStart('bottom', e)}
+          onWheel={(e) => handleWheel('bottom', e.nativeEvent)}
+        >
+          {configMode && <span className="zone-label">BOTTOM</span>}
+          {!configMode && (
+            <ControllerButton
+              name="l-reset-typhoon"
+              label="Reset Typhoon"
+              className="btn-bottom"
+              classPrefix="ctrl-btn"
+              isActive={activeButtons.has('l-reset-typhoon')}
+              onButtonDown={onButtonDown}
+              onButtonUp={onButtonUp}
+              disabled={configMode}
+            />
+          )}
         </div>
 
         {/* Action Button */}

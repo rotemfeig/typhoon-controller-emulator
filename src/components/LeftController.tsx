@@ -8,8 +8,8 @@ import ControllerButton from './ControllerButton';
 import './LeftController.css';
 
 const DEFAULTS = {
-  middle:  { top: 2.1194485224279935, left: 32.769230769230774, size: 35, rotate: 0 },
-  trigger: { top: -7.735879769525504, left: 25, width: 50, height: 4, rotate: 0 },
+  middle:  { top: 1.45, left: 30.79, size: 38.5, rotate: 0 },
+  trigger: { top: -11.5, left: 25.54, width: 50, height: 7, rotate: 0 },
 };
 
 export default function LeftController({ activeButtons, onButtonDown, onButtonUp, configMode }: ControllerProps) {

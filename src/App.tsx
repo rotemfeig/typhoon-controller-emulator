@@ -37,6 +37,12 @@ const VISIBILITY_DEFAULTS: VisibilityConfig = { pop: true, left: true, right: tr
 
 const DEFAULT_KEYBINDS: KeybindMap = {
   'r-trigger':   { key: 't', mode: 'press' },
+  'p-joy-up':    { key: 'w', mode: 'press' },
+  'p-joy-down':  { key: 's', mode: 'press' },
+  'p-joy-left':  { key: 'a', mode: 'press' },
+  'p-joy-right': { key: 'd', mode: 'press' },
+  'p-drag-up':   { key: 'g', mode: 'press' },
+  'p-drag-down': { key: 'h', mode: 'press' },
 };
 
 function readKeybinds(): KeybindMap {
@@ -69,9 +75,9 @@ function loadVisibility(): VisibilityConfig {
 
 function getLayoutDefaults(): LayoutMap {
   return {
-    pop:   { x: -247, y: 54.99995332363278, scale: 0.7299999999999998 },
-    left:  { x: -37,  y: 27.572860717773438, scale: 1 },
-    right: { x: 161,  y: 54.999969482421875, scale: 0.8499999999999999 },
+    pop:   { x: -123, y: 54.99, scale: 0.73 },
+    left:  { x: -37,  y: 27.57, scale: 1 },
+    right: { x: 23,   y: 27.57, scale: 0.85 },
   };
 }
 

@@ -41,6 +41,7 @@ const ALL_BUTTONS = [
   { name: 'dpad-left', label: '◄', color: '#ddaa44' },
   { name: 'dpad-right', label: '►', color: '#ddaa44' },
   { name: 'action', label: 'L ACT', color: '#ff4444' },
+  { name: 'l-reset-typhoon', label: 'L RST', color: '#ccccdd' },
   { name: 'r-trigger', label: 'R TRIG', color: '#aaaacc' },
   { name: 'r-middle', label: 'R MID', color: '#8888aa' },
 ];

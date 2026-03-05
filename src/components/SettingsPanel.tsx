@@ -58,6 +58,7 @@ const KEYBIND_GROUPS = [
       { name: 'dpad-left', label: 'D-Pad Left' },
       { name: 'dpad-right', label: 'D-Pad Right' },
       { name: 'action', label: 'Action' },
+      { name: 'l-reset-typhoon', label: 'Reset Typhoon' },
     ],
   },
   {

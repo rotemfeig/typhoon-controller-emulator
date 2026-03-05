@@ -214,12 +214,12 @@
   border-radius: 50px;
   background:
     linear-gradient(180deg,
-      rgba(140, 145, 155, 1) 0%,
-      rgba(120, 125, 135, 1) 100%);
+      rgba(185, 190, 200, 1) 0%,
+      rgba(165, 170, 180, 1) 100%);
   box-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, 0.15),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.1),
-    0 0 0 1px rgba(150, 155, 165, 0.3);
+    inset 0 1px 2px rgba(0, 0, 0, 0.1),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.15),
+    0 0 0 1px rgba(190, 195, 205, 0.35);
   display: flex;
   flex-direction: column;
   align-items: center;
