@@ -33,17 +33,18 @@ interface PopButtonProps extends ButtonHandlerProps {
 }
 
 const DEFAULTS = {
-  led:        { top: 6.653332461598456, left: 69.66202587921016, size: 4, rotate: 0 },
-  action:     { top: 22.605125312460164, left: 62.2583230787838, size: 5, rotate: 0 },
+  // Use the latest coordinates from main, plus dpad2.
+  led:        { top: 6.52, left: 69.15, size: 4.5, rotate: 0 },
+  action:     { top: 22.43, left: 62.44, size: 5, rotate: 0 },
   lever:      { top: 7.14, left: 32.8, size: 17, height: 15, rotate: -24 },
   lever2:     { top: 9.45, left: 9.63, size: 18, height: 9.5, rotate: 45 },
   dpad:       { top: 13.4, left: 72.83, size: 16, rotate: 0 },
   dpad2:      { top: 34.5, left: 71.2, size: 15, rotate: 0 },
   joystick:   { top: 26.27, left: 33.36, size: 16.5, rotate: 0 },
-  backBottom: { top: 63.481881410556326, left: 34.53236652921024, size: 8, rotate: 0 },
-  dragLever:  { top: 40.88, left: 47.63145020618465, size: 14, height: 12, rotate: -90 },
-  lever3:     { top: 9.29, left: 94.59, size: 17, height: 15, rotate: 0 },
-  toggle:     { top: 10.886932695006942, left: -6.887633470789763, size: 18, rotate: -90 },
+  backBottom: { top: 63.62, left: 34.06, size: 8, rotate: 0 },
+  dragLever:  { top: 40.88, left: 48.34, size: 14, height: 12, rotate: -90 },
+  lever3:     { top: 9.23, left: 93.55, size: 17, height: 15, rotate: 0 },
+  toggle:     { top: 11.07, left: -7.66, size: 18, rotate: -90 },
 };
 
 const POP_DPAD_DIRS = ['up', 'down', 'left', 'right'] as const;
@@ -551,21 +552,17 @@ export default function PopController({ activeButtons, onButtonDown, onButtonUp,
                 key={dir}
                 name={`p-dpad2-${dir}`}
                 label={`Pop D-Pad 2 ${dir}`}
-                className={`pctrl-dpad-btn pctrl-dpad-${dir}`}
+                className={`pctrl-dpad2-btn pctrl-dpad2-${dir}`}
                 isActive={activeButtons.has(`p-dpad2-${dir}`)}
                 onButtonDown={onButtonDown}
                 onButtonUp={onButtonUp}
                 disabled={configMode}
-              >
-                <svg viewBox="0 0 24 24" className="pctrl-dpad-arrow">
-                  <path d="M12 2l-9 14h18z" />
-                </svg>
-              </PopButton>
+              />
             ))}
             <PopButton
               name="p-dpad2-center"
               label="Pop D-Pad 2 Center"
-              className="pctrl-dpad-btn pctrl-dpad-center"
+              className="pctrl-dpad2-btn pctrl-dpad2-center"
               isActive={activeButtons.has('p-dpad2-center')}
               onButtonDown={onButtonDown}
               onButtonUp={onButtonUp}
