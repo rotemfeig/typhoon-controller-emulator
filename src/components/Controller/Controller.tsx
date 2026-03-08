@@ -1,9 +1,9 @@
 import { useState, useRef, useCallback } from 'react';
-import { calcSnaps } from '../utils/snap';
-import { STORAGE_KEY_LEFT } from '../constants';
-import { ControllerProps, SnapGuide, PositionConfig, SnapResult } from '../types';
-import useControllerConfig from '../hooks/useControllerConfig';
-import useControllerDrag from '../hooks/useControllerDrag';
+import { calcSnaps } from '../../utils/snap';
+import { STORAGE_KEY_LEFT } from '../../constants';
+import { ControllerProps, SnapGuide, PositionConfig, SnapResult } from '../../types';
+import useControllerConfig from '../../hooks/useControllerConfig';
+import useControllerDrag from '../../hooks/useControllerDrag';
 import ControllerButton from './ControllerButton';
 import './Controller.css';
 const DPAD_DIRECTIONS = ['up', 'down', 'left', 'right'];

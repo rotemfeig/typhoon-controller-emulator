@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import useButtonHandlers from '../hooks/useButtonHandlers';
+import useButtonHandlers from '../../hooks/useButtonHandlers';
 
 interface ControllerButtonProps {
   name: string;

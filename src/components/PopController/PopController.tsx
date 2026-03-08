@@ -1,10 +1,10 @@
 import { useState, useCallback, useRef, useEffect, ReactNode } from 'react';
 import type React from 'react';
-import { STORAGE_KEY_POP, LEVER_RETURN_MS, DRAG_DEAD_ZONE, DRAG_FULL_PX, JOYSTICK_DEAD_ZONE } from '../constants';
-import { ControllerProps } from '../types';
-import useControllerConfig from '../hooks/useControllerConfig';
-import useControllerDrag from '../hooks/useControllerDrag';
-import useButtonHandlers from '../hooks/useButtonHandlers';
+import { STORAGE_KEY_POP, LEVER_RETURN_MS, DRAG_DEAD_ZONE, DRAG_FULL_PX, JOYSTICK_DEAD_ZONE } from '../../constants';
+import { ControllerProps } from '../../types';
+import useControllerConfig from '../../hooks/useControllerConfig';
+import useControllerDrag from '../../hooks/useControllerDrag';
+import useButtonHandlers from '../../hooks/useButtonHandlers';
 import './PopController.css';
 
 interface ButtonHandlerProps {

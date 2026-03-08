@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useMemo, ReactNode } from 'react';
-import { KeybindMap, LayoutConfig, VisibilityConfig } from '../types';
+import { KeybindMap, LayoutConfig, VisibilityConfig } from '../../types';
 import './SettingsPanel.css';
 
 interface SettingsPanelProps {

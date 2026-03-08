@@ -1,9 +1,9 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import PopController from './components/PopController';
-import Controller from './components/Controller';
-import LeftController from './components/LeftController';
-import StatusPanel from './components/StatusPanel';
-import SettingsPanel from './components/SettingsPanel';
+import PopController from './components/PopController/PopController';
+import Controller from './components/Controller/Controller';
+import LeftController from './components/LeftController/LeftController';
+import StatusPanel from './components/StatusPanel/StatusPanel';
+import SettingsPanel from './components/SettingsPanel/SettingsPanel';
 import useKeyServer from './hooks/useKeyServer';
 import useKeybindListener from './hooks/useKeybindListener';
 import { getClientPos } from './utils/client-pos';

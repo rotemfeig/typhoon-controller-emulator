@@ -1,10 +1,10 @@
 import { useState, useRef, useCallback } from 'react';
-import { calcSnaps } from '../utils/snap';
-import { STORAGE_KEY_RIGHT } from '../constants';
-import { ControllerProps, SnapGuide, PositionConfig, SnapResult } from '../types';
-import useControllerConfig from '../hooks/useControllerConfig';
-import useControllerDrag from '../hooks/useControllerDrag';
-import ControllerButton from './ControllerButton';
+import { calcSnaps } from '../../utils/snap';
+import { STORAGE_KEY_RIGHT } from '../../constants';
+import { ControllerProps, SnapGuide, PositionConfig, SnapResult } from '../../types';
+import useControllerConfig from '../../hooks/useControllerConfig';
+import useControllerDrag from '../../hooks/useControllerDrag';
+import ControllerButton from '../Controller/ControllerButton';
 import './LeftController.css';
 
 const DEFAULTS = {
