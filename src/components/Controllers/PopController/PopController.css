@@ -1,0 +1,1004 @@
+/* ════════════════════════════════════════════
+   POP CONTROLLER LAYOUT
+   ════════════════════════════════════════════ */
+
+.pctrl-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.pctrl-container {
+  position: relative;
+  display: inline-block;
+  max-width: clamp(280px, min(28vw, calc((100vh - 12rem) * 0.75)), 580px);
+  width: 100%;
+  overflow: visible;
+}
+
+.pctrl-image {
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.35));
+  width: calc(100% + 24%);
+  margin: -8% -6% -7% -12%;
+}
+
+/* ════════════════════════════════════════════
+   BUTTON ZONES
+   ════════════════════════════════════════════ */
+
+.pctrl-zone {
+  position: absolute;
+  aspect-ratio: 1;
+  z-index: 2;
+}
+
+.pctrl-zone-led,
+.pctrl-zone-action {
+  border-radius: 50%;
+}
+
+/* ════════════════════════════════════════════
+   CONFIG MODE
+   ════════════════════════════════════════════ */
+
+.pctrl-zone.configuring {
+  box-sizing: border-box;
+  border: 2px dashed rgba(var(--color-accent-blue), 0.6);
+  background: rgba(var(--color-accent-blue), 0.08);
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.pctrl-zone.configuring:hover {
+  border-color: rgba(var(--color-accent-blue), 0.9);
+  background: rgba(var(--color-accent-blue), 0.14);
+}
+
+.pctrl-zone.configuring:active {
+  cursor: grabbing;
+  border-color: rgba(160, 210, 255, 1);
+  background: rgba(var(--color-accent-blue), 0.2);
+}
+
+.pctrl-zone-label {
+  font-family: var(--font-display);
+  font-size: clamp(0.4rem, 0.9vw, 0.6rem);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: rgba(var(--color-accent-blue), 0.9);
+  text-shadow: 0 0 8px rgba(var(--color-accent-blue), 0.4);
+  pointer-events: none;
+}
+
+/* ════════════════════════════════════════════
+   LED INDICATOR
+   ════════════════════════════════════════════ */
+
+.pctrl-led {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%,
+    rgba(180, 255, 190, 1) 0%,
+    rgba(100, 255, 120, 0.95) 30%,
+    rgba(50, 220, 70, 0.9) 60%,
+    rgba(20, 180, 40, 0.8) 100%);
+  box-shadow:
+    0 0 10px rgba(80, 255, 100, 0.7),
+    0 0 25px rgba(60, 240, 80, 0.55),
+    0 0 50px rgba(40, 220, 60, 0.35),
+    0 0 80px rgba(30, 200, 50, 0.2),
+    inset 0 1px 3px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+  animation: pctrl-led-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes pctrl-led-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 10px rgba(80, 255, 100, 0.7),
+      0 0 25px rgba(60, 240, 80, 0.55),
+      0 0 50px rgba(40, 220, 60, 0.35),
+      0 0 80px rgba(30, 200, 50, 0.2),
+      inset 0 1px 3px rgba(255, 255, 255, 0.45),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+  }
+  50% {
+    box-shadow:
+      0 0 14px rgba(80, 255, 100, 0.9),
+      0 0 35px rgba(60, 240, 80, 0.7),
+      0 0 70px rgba(40, 220, 60, 0.45),
+      0 0 110px rgba(30, 200, 50, 0.25),
+      inset 0 1px 3px rgba(255, 255, 255, 0.5),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* ════════════════════════════════════════════
+   INTERACTIVE BUTTONS
+   ════════════════════════════════════════════ */
+
+.pctrl-btn {
+  position: absolute;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.06s ease,
+              box-shadow 0.12s ease,
+              background 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pctrl-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* ── Red Action Button ── */
+
+.pctrl-btn-action {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 34%,
+    rgba(255, 90, 90, 0.55) 0%,
+    rgba(210, 35, 35, 0.5) 55%,
+    rgba(160, 15, 15, 0.55) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 180, 180, 0.2),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.15),
+    0 2px 8px rgba(180, 0, 0, 0.2);
+}
+
+.pctrl-btn-action:hover {
+  background: radial-gradient(circle at 36% 34%,
+    rgba(255, 110, 110, 0.65) 0%,
+    rgba(230, 45, 45, 0.6) 55%,
+    rgba(180, 20, 20, 0.6) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 200, 200, 0.25),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.15),
+    0 2px 14px rgba(200, 0, 0, 0.25),
+    0 0 20px rgba(255, 50, 50, 0.12);
+}
+
+.pctrl-btn-action.active {
+  transform: scale(0.89);
+  background: radial-gradient(circle at 36% 34%,
+    rgba(220, 60, 60, 0.55) 0%,
+    rgba(170, 20, 20, 0.5) 55%,
+    rgba(120, 8, 8, 0.55) 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.3),
+    0 0 24px rgba(255, 50, 50, 0.35),
+    0 0 50px rgba(255, 50, 50, 0.12);
+}
+
+/* ════════════════════════════════════════════
+   TOGGLE SWITCH (UP / CENTER / DOWN)
+   ════════════════════════════════════════════ */
+
+.pctrl-zone.pctrl-zone-lever {
+  aspect-ratio: auto;
+  border-radius: 50%;
+}
+
+.pctrl-switch {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* Background track with position notches */
+.pctrl-switch-track {
+  position: absolute;
+  width: 30%;
+  height: 82%;
+  border-radius: 50px;
+  background:
+    linear-gradient(180deg,
+      rgba(185, 190, 200, 1) 0%,
+      rgba(165, 170, 180, 1) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.1),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.15),
+    0 0 0 1px rgba(190, 195, 205, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14% 0;
+  z-index: 0;
+}
+
+.pctrl-switch-notch {
+  width: 50%;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(60, 60, 70, 0.6);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+  transition: all 0.15s ease;
+}
+
+.pctrl-switch--up .pctrl-switch-notch--up {
+  background: rgba(var(--color-accent-blue), 0.9);
+  box-shadow: 0 0 6px rgba(var(--color-accent-blue), 0.5), 0 0 12px rgba(var(--color-accent-blue), 0.2);
+}
+
+.pctrl-switch--center .pctrl-switch-notch--center {
+  background: rgba(180, 180, 200, 0.7);
+  box-shadow: 0 0 4px rgba(180, 180, 200, 0.3);
+}
+
+.pctrl-switch--down .pctrl-switch-notch--down {
+  background: rgba(var(--color-accent-blue), 0.9);
+  box-shadow: 0 0 6px rgba(var(--color-accent-blue), 0.5), 0 0 12px rgba(var(--color-accent-blue), 0.2);
+}
+
+/* Invisible click zones */
+.pctrl-switch-hitzone {
+  position: absolute;
+  width: 100%;
+  height: 50%;
+  z-index: 3;
+  cursor: pointer;
+}
+.pctrl-switch-hitzone--up   { top: 0; }
+.pctrl-switch-hitzone--down { bottom: 0; }
+
+/* The paddle body */
+.pctrl-switch-body {
+  width: 62%;
+  height: 78%;
+  border-radius: 35%/42%;
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg,
+      rgba(55, 55, 65, 1) 0%,
+      rgba(38, 38, 46, 1) 40%,
+      rgba(28, 28, 36, 1) 100%);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(70, 70, 80, 0.25);
+  transition: transform 0.1s ease-out,
+              box-shadow 0.1s ease-out,
+              background 0.1s ease-out;
+}
+
+/* Horizontal grip ridges */
+.pctrl-switch-ridges {
+  position: absolute;
+  inset: 20% 22%;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.055) 0px,
+    rgba(255, 255, 255, 0.055) 1.5px,
+    rgba(0, 0, 0, 0.12) 1.5px,
+    rgba(0, 0, 0, 0.12) 2.5px,
+    transparent 2.5px,
+    transparent 5px
+  );
+}
+
+/* Hover */
+.pctrl-switch-hitzone:hover ~ .pctrl-switch-body {
+  background:
+    linear-gradient(180deg,
+      rgba(65, 65, 75, 1) 0%,
+      rgba(46, 46, 54, 1) 40%,
+      rgba(34, 34, 42, 1) 100%);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ── Positions ── */
+
+.pctrl-switch--center .pctrl-switch-body {
+  transform: translateY(0);
+}
+
+/* Up — paddle shifts upward, top lit, bottom in shadow */
+.pctrl-switch--up .pctrl-switch-body {
+  transform: translateY(-18%);
+  background:
+    linear-gradient(180deg,
+      rgba(70, 70, 82, 1) 0%,
+      rgba(48, 48, 58, 1) 50%,
+      rgba(32, 32, 40, 1) 100%);
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* Down — paddle shifts downward, bottom lit, top in shadow */
+.pctrl-switch--down .pctrl-switch-body {
+  transform: translateY(18%);
+  background:
+    linear-gradient(180deg,
+      rgba(32, 32, 40, 1) 0%,
+      rgba(48, 48, 58, 1) 50%,
+      rgba(70, 70, 82, 1) 100%);
+  box-shadow:
+    0 -2px 6px rgba(0, 0, 0, 0.5),
+    0 3px 6px rgba(0, 0, 0, 0.5),
+    inset 0 2px 4px rgba(0, 0, 0, 0.4),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* ── Lever 2 (circular variant) ── */
+
+.pctrl-zone-lever2 .pctrl-switch-body {
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+}
+
+.pctrl-zone-lever2 .pctrl-switch-ridges {
+  inset: 18% 20%;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 2px,
+    rgba(255, 255, 255, 0.055) 2px,
+    rgba(255, 255, 255, 0.055) 3.5px,
+    rgba(0, 0, 0, 0.12) 3.5px,
+    rgba(0, 0, 0, 0.12) 4.5px,
+    transparent 4.5px,
+    transparent 7px
+  );
+}
+
+/* ════════════════════════════════════════════
+   D-PAD (transparent, arrow-only)
+   ════════════════════════════════════════════ */
+
+.pctrl-zone-dpad {
+  border-radius: 50%;
+}
+
+.pctrl-dpad-btn {
+  position: absolute;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  outline: none;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.06s ease,
+              background 0.08s ease;
+  border-radius: 50%;
+}
+
+.pctrl-dpad-arrow {
+  width: 90%;
+  height: 90%;
+  fill: rgba(10, 10, 15, 0.85);
+  transition: fill 0.08s ease, filter 0.08s ease;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+
+/* Quadrant positions — thin buttons, spaced apart */
+.pctrl-dpad-up {
+  top: 4%;
+  left: 35%;
+  width: 30%;
+  height: 18%;
+  border-radius: 40% 40% 10% 10%;
+}
+
+.pctrl-dpad-down {
+  bottom: 4%;
+  left: 35%;
+  width: 30%;
+  height: 18%;
+  border-radius: 10% 10% 40% 40%;
+}
+.pctrl-dpad-down .pctrl-dpad-arrow { transform: rotate(180deg); }
+
+.pctrl-dpad-left {
+  top: 35%;
+  left: 4%;
+  width: 18%;
+  height: 30%;
+  border-radius: 40% 10% 10% 40%;
+}
+.pctrl-dpad-left .pctrl-dpad-arrow { transform: rotate(-90deg); }
+
+.pctrl-dpad-right {
+  top: 35%;
+  right: 4%;
+  width: 18%;
+  height: 30%;
+  border-radius: 10% 40% 40% 10%;
+}
+.pctrl-dpad-right .pctrl-dpad-arrow { transform: rotate(90deg); }
+
+.pctrl-dpad-center {
+  top: 36%;
+  left: 36%;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%,
+    rgba(50, 50, 58, 1) 0%,
+    rgba(30, 30, 38, 1) 50%,
+    rgba(18, 18, 24, 1) 100%);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.6),
+    inset 0 1px 1px rgba(255, 255, 255, 0.08),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(60, 60, 70, 0.3);
+}
+
+.pctrl-dpad-center:hover {
+  background: radial-gradient(circle at 40% 38%,
+    rgba(60, 60, 68, 1) 0%,
+    rgba(38, 38, 46, 1) 50%,
+    rgba(24, 24, 30, 1) 100%);
+}
+
+.pctrl-dpad-center.active {
+  transform: scale(0.88);
+  background: radial-gradient(circle at 40% 38%,
+    rgba(35, 35, 42, 1) 0%,
+    rgba(20, 20, 28, 1) 50%,
+    rgba(12, 12, 18, 1) 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.6),
+    0 0 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Hover — arrows only */
+.pctrl-dpad-btn:not(.pctrl-dpad-center):hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.pctrl-dpad-btn:not(.pctrl-dpad-center):hover .pctrl-dpad-arrow {
+  fill: rgba(10, 10, 15, 0.85);
+}
+
+/* Active — arrows only */
+.pctrl-dpad-btn:not(.pctrl-dpad-center).active {
+  transform: scale(0.82);
+  background: rgba(120, 180, 255, 0.15);
+}
+.pctrl-dpad-btn:not(.pctrl-dpad-center).active .pctrl-dpad-arrow {
+  fill: rgba(var(--color-accent-blue), 1);
+  filter: drop-shadow(0 0 6px rgba(var(--color-accent-blue), 0.8))
+          drop-shadow(0 0 14px rgba(80, 150, 255, 0.4))
+          drop-shadow(0 0 24px rgba(60, 130, 255, 0.15));
+}
+
+/* ════════════════════════════════════════════
+   D-PAD 2 (full wedge buttons)
+   ════════════════════════════════════════════ */
+
+.pctrl-dpad2-btn {
+  position: absolute;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.06s ease,
+    background 0.08s ease,
+    box-shadow 0.08s ease;
+}
+
+.pctrl-dpad2-arrow {
+  width: 46%;
+  height: 46%;
+  fill: rgba(15, 15, 22, 0.9);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.pctrl-dpad2-up,
+.pctrl-dpad2-down,
+.pctrl-dpad2-left,
+.pctrl-dpad2-right {
+  background: radial-gradient(circle at 50% 20%,
+    rgba(210, 215, 225, 0.65) 0%,
+    rgba(165, 172, 186, 0.55) 40%,
+    rgba(120, 128, 142, 0.4) 100%);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(95, 105, 120, 0.55);
+}
+
+.pctrl-dpad2-up {
+  top: 2%;
+  left: 20%;
+  width: 60%;
+  height: 36%;
+  border-radius: 999px 999px 55% 55%;
+}
+
+.pctrl-dpad2-down {
+  bottom: 2%;
+  left: 20%;
+  width: 60%;
+  height: 36%;
+  border-radius: 55% 55% 999px 999px;
+}
+
+.pctrl-dpad2-left {
+  top: 20%;
+  left: 2%;
+  width: 36%;
+  height: 60%;
+  border-radius: 999px 55% 55% 999px;
+}
+
+.pctrl-dpad2-right {
+  top: 20%;
+  right: 2%;
+  width: 36%;
+  height: 60%;
+  border-radius: 55% 999px 999px 55%;
+}
+
+.pctrl-dpad2-up .pctrl-dpad-arrow { transform: rotate(0deg); }
+.pctrl-dpad2-down .pctrl-dpad-arrow { transform: rotate(180deg); }
+.pctrl-dpad2-left .pctrl-dpad-arrow { transform: rotate(-90deg); }
+.pctrl-dpad2-right .pctrl-dpad-arrow { transform: rotate(90deg); }
+
+.pctrl-dpad2-center {
+  top: 30%;
+  left: 30%;
+  width: 40%;
+  height: 40%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%,
+    rgba(70, 72, 82, 0.7) 0%,
+    rgba(46, 48, 58, 0.6) 50%,
+    rgba(28, 30, 38, 0.5) 100%);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.14),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(80, 90, 105, 0.7);
+}
+
+.pctrl-dpad2-center.active,
+.pctrl-dpad2-btn:not(.pctrl-dpad2-center).active {
+  transform: scale(0.94);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.7),
+    inset 0 2px 4px rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(var(--color-accent-blue), 0.25);
+}
+
+.pctrl-dpad2-btn:hover {
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.65),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* ════════════════════════════════════════════
+   JOYSTICK
+   ════════════════════════════════════════════ */
+
+.pctrl-zone-joystick {
+  border-radius: 50%;
+}
+
+.pctrl-joystick {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 42%,
+    rgba(52, 52, 62, 1) 0%,
+    rgba(36, 36, 44, 1) 50%,
+    rgba(24, 24, 30, 1) 100%);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.6),
+    inset 0 1px 1px rgba(255, 255, 255, 0.06),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(60, 60, 70, 0.3);
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.pctrl-joystick:active {
+  cursor: grabbing;
+}
+
+.pctrl-joystick-well {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 48% 46%,
+    rgba(18, 18, 24, 1) 0%,
+    rgba(12, 12, 16, 1) 60%,
+    rgba(8, 8, 12, 1) 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.7),
+    inset 0 -1px 3px rgba(0, 0, 0, 0.5),
+    inset 0 0 12px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(40, 40, 50, 0.4);
+}
+
+.pctrl-joystick-knob {
+  position: absolute;
+  top: 18%;
+  left: 18%;
+  width: 64%;
+  height: 64%;
+  border-radius: 50%;
+  z-index: 2;
+  background: radial-gradient(circle at 40% 36%,
+    rgba(72, 72, 85, 1) 0%,
+    rgba(50, 50, 60, 1) 45%,
+    rgba(35, 35, 44, 1) 100%);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.65),
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(80, 80, 95, 0.3);
+  will-change: transform;
+}
+
+.pctrl-joystick-cap {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 34%,
+      rgba(85, 85, 100, 1) 0%,
+      rgba(55, 55, 66, 1) 50%,
+      rgba(40, 40, 50, 1) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.12),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.25);
+  /* concentric grip rings */
+  background-image:
+    radial-gradient(circle at center,
+      transparent 20%,
+      rgba(0, 0, 0, 0.08) 22%,
+      transparent 24%,
+      transparent 38%,
+      rgba(0, 0, 0, 0.06) 40%,
+      transparent 42%,
+      transparent 56%,
+      rgba(0, 0, 0, 0.05) 58%,
+      transparent 60%,
+      transparent 74%,
+      rgba(0, 0, 0, 0.04) 76%,
+      transparent 78%);
+}
+
+/* Active state — subtle directional glow */
+.pctrl-joystick.active .pctrl-joystick-knob {
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.65),
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    0 0 12px rgba(var(--color-accent-blue), 0.2),
+    0 0 24px rgba(80, 140, 255, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.12),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+  border-color: rgba(var(--color-accent-blue), 0.25);
+}
+
+.pctrl-joystick.active .pctrl-joystick-well {
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.7),
+    inset 0 -1px 3px rgba(0, 0, 0, 0.5),
+    inset 0 0 12px rgba(0, 0, 0, 0.4),
+    inset 0 0 8px rgba(80, 140, 255, 0.1);
+}
+
+/* ════════════════════════════════════════════
+   DRAG LEVER (circular, drag-and-hold)
+   ════════════════════════════════════════════ */
+
+.pctrl-zone-drag-lever {
+  aspect-ratio: auto;
+  border-radius: 50%;
+}
+
+.pctrl-drag-lever {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.pctrl-drag-lever:active {
+  cursor: grabbing;
+}
+
+.pctrl-drag-lever-body {
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+  will-change: transform;
+  background:
+    linear-gradient(180deg,
+      rgba(55, 55, 65, 1) 0%,
+      rgba(38, 38, 46, 1) 40%,
+      rgba(28, 28, 36, 1) 100%);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(70, 70, 80, 0.25);
+}
+
+.pctrl-drag-lever-ridges {
+  position: absolute;
+  inset: 18% 20%;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 2px,
+    rgba(255, 255, 255, 0.055) 2px,
+    rgba(255, 255, 255, 0.055) 3.5px,
+    rgba(0, 0, 0, 0.12) 3.5px,
+    rgba(0, 0, 0, 0.12) 4.5px,
+    transparent 4.5px,
+    transparent 7px
+  );
+}
+
+.pctrl-drag-lever:hover .pctrl-drag-lever-body {
+  background:
+    linear-gradient(180deg,
+      rgba(65, 65, 75, 1) 0%,
+      rgba(46, 46, 54, 1) 40%,
+      rgba(34, 34, 42, 1) 100%);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.pctrl-drag-lever.active .pctrl-drag-lever-body {
+  box-shadow:
+    0 3px 7px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 0 10px rgba(var(--color-accent-blue), 0.12);
+  border-color: rgba(var(--color-accent-blue), 0.2);
+}
+
+/* ════════════════════════════════════════════
+   BACK BOTTOM BUTTON
+   ════════════════════════════════════════════ */
+
+.pctrl-zone-backbottom {
+  border-radius: 50%;
+}
+
+.pctrl-btn-back-bottom {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%,
+    rgba(45, 45, 52, 1) 0%,
+    rgba(28, 28, 35, 1) 55%,
+    rgba(16, 16, 22, 1) 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.06),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3),
+    0 2px 6px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(60, 60, 70, 0.3);
+}
+
+.pctrl-btn-back-bottom:hover {
+  background: radial-gradient(circle at 40% 38%,
+    rgba(55, 55, 62, 1) 0%,
+    rgba(35, 35, 42, 1) 55%,
+    rgba(22, 22, 28, 1) 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.08),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3),
+    0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.pctrl-btn-back-bottom.active {
+  transform: scale(0.88);
+  background: radial-gradient(circle at 40% 38%,
+    rgba(30, 30, 36, 1) 0%,
+    rgba(18, 18, 24, 1) 55%,
+    rgba(10, 10, 14, 1) 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.6),
+    0 0 10px rgba(var(--color-accent-blue), 0.15),
+    0 0 20px rgba(80, 140, 255, 0.06);
+}
+
+/* ════════════════════════════════════════════
+   TOGGLE SWITCH
+   ════════════════════════════════════════════ */
+
+.pctrl-zone-toggle {
+  border-radius: 20%;
+}
+
+.pctrl-toggle {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.pctrl-toggle-collar {
+  position: absolute;
+  bottom: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40%;
+  height: 14%;
+  border-radius: 50%;
+  background:
+    linear-gradient(180deg,
+      rgba(90, 90, 100, 1) 0%,
+      rgba(60, 60, 68, 1) 40%,
+      rgba(45, 45, 52, 1) 100%);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.6),
+    inset 0 1px 1px rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(70, 70, 80, 0.4);
+  z-index: 1;
+}
+
+.pctrl-toggle-stick {
+  position: absolute;
+  bottom: 24%;
+  left: 50%;
+  width: 12%;
+  height: 55%;
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(-30deg);
+  transition: transform 0.15s ease-out;
+  z-index: 2;
+}
+
+.pctrl-toggle.on .pctrl-toggle-stick {
+  transform: translateX(-50%) rotate(30deg);
+}
+
+.pctrl-toggle-stick::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50px;
+  background:
+    linear-gradient(90deg,
+      rgba(160, 160, 175, 1) 0%,
+      rgba(200, 200, 210, 1) 35%,
+      rgba(220, 220, 228, 1) 50%,
+      rgba(190, 190, 200, 1) 65%,
+      rgba(140, 140, 155, 1) 100%);
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(100, 100, 110, 0.3);
+}
+
+.pctrl-toggle-tip {
+  position: absolute;
+  top: -10%;
+  left: 5%;
+  width: 90%;
+  height: 20%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%,
+    rgba(230, 230, 238, 1) 0%,
+    rgba(190, 190, 200, 1) 50%,
+    rgba(150, 150, 165, 1) 100%);
+  box-shadow:
+    0 0 3px rgba(0, 0, 0, 0.3),
+    inset 0 1px 2px rgba(255, 255, 255, 0.5);
+}
+
+.pctrl-toggle-glow {
+  position: absolute;
+  bottom: 6%;
+  right: 8%;
+  width: 16%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%,
+    rgba(50, 50, 58, 1) 0%,
+    rgba(32, 32, 38, 1) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(50, 50, 60, 0.4);
+  transition: all 0.2s ease;
+  z-index: 3;
+}
+
+.pctrl-toggle.on .pctrl-toggle-glow {
+  background: radial-gradient(circle at 40% 38%,
+    rgba(130, 255, 150, 1) 0%,
+    rgba(60, 220, 80, 1) 60%,
+    rgba(40, 180, 60, 1) 100%);
+  box-shadow:
+    0 0 6px rgba(80, 255, 100, 0.7),
+    0 0 14px rgba(60, 240, 80, 0.5),
+    0 0 28px rgba(40, 220, 60, 0.25),
+    inset 0 1px 2px rgba(255, 255, 255, 0.3),
+    0 0 0 1px rgba(60, 200, 80, 0.4);
+}
+
+.pctrl-toggle:hover .pctrl-toggle-stick::before {
+  background:
+    linear-gradient(90deg,
+      rgba(170, 170, 185, 1) 0%,
+      rgba(210, 210, 220, 1) 35%,
+      rgba(230, 230, 238, 1) 50%,
+      rgba(200, 200, 210, 1) 65%,
+      rgba(150, 150, 165, 1) 100%);
+}
+
+.pctrl-toggle:active .pctrl-toggle-stick::before {
+  background:
+    linear-gradient(90deg,
+      rgba(140, 140, 155, 1) 0%,
+      rgba(180, 180, 190, 1) 35%,
+      rgba(200, 200, 208, 1) 50%,
+      rgba(170, 170, 180, 1) 65%,
+      rgba(125, 125, 140, 1) 100%);
+}
+
+/* ════════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════════ */
+
+@media (max-width: 480px) {
+  .pctrl-container {
+    max-width: 98vw;
+  }
+}

@@ -1,0 +1,142 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Variants */
+.primary {
+  background-color: rgba(var(--color-accent-blue), 0.9);
+  color: rgb(var(--color-text-white));
+  box-shadow: 0 0 10px rgba(var(--color-accent-blue), 0.5);
+}
+
+.primary:hover:not(:disabled) {
+  background-color: rgba(var(--color-accent-blue), 1);
+  box-shadow: 0 0 15px rgba(var(--color-accent-blue), 0.8);
+}
+
+.primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.secondary {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: rgb(var(--color-text-white));
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.secondary:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.secondary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.danger {
+  background-color: rgba(var(--color-destructive), 0.9);
+  color: rgb(var(--color-text-white));
+  box-shadow: 0 0 10px rgba(var(--color-destructive), 0.5);
+}
+
+.danger:hover:not(:disabled) {
+  background-color: rgba(var(--color-destructive), 1);
+  box-shadow: 0 0 15px rgba(var(--color-destructive), 0.8);
+}
+
+.danger:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ghost {
+  background-color: transparent;
+  color: rgb(var(--color-text-white));
+}
+
+.ghost:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.ghost:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Sizes */
+.sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 0.875rem;
+}
+
+.md {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 1rem;
+}
+
+.lg {
+  height: 48px;
+  padding: 0 24px;
+  font-size: 1.125rem;
+}
+
+/* Loading State */
+.loading {
+  pointer-events: none;
+}
+
+.loading .content {
+  opacity: 0;
+}
+
+.spinner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1em;
+  height: 1em;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: block;
+}
+
+/* To ensure spinner gets color from button text before transparenting text */
+.primary .spinner,
+.danger .spinner {
+  border-top-color: #fff;
+}
+
+.secondary .spinner,
+.ghost .spinner {
+  border-top-color: #fff;
+}
+
+@keyframes spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

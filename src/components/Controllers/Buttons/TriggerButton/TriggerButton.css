@@ -1,0 +1,111 @@
+.trigger-zone-wrapper {
+  position: absolute;
+  z-index: 10;
+  border-radius: 10px;
+  width: 50%;
+  height: auto;
+  aspect-ratio: 50 / 7;
+}
+
+.trigger-zone-wrapper.configuring {
+  box-sizing: border-box;
+  border: 2px dashed rgba(var(--color-accent-blue), 0.6);
+  background: rgba(var(--color-accent-blue), 0.08);
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.trigger-zone-wrapper.configuring:hover {
+  border-color: rgba(var(--color-accent-blue), 0.9);
+  background: rgba(var(--color-accent-blue), 0.14);
+}
+
+.trigger-zone-wrapper.configuring:active {
+  cursor: grabbing;
+  border-color: rgba(160, 210, 255, 1);
+  background: rgba(var(--color-accent-blue), 0.2);
+}
+
+.trigger-zone-label {
+  font-family: var(--font-display);
+  font-size: clamp(0.4rem, 0.9vw, 0.6rem);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: rgba(var(--color-accent-blue), 0.9);
+  text-shadow: 0 0 8px rgba(var(--color-accent-blue), 0.4);
+  pointer-events: none;
+}
+
+/* ── Interactive Trigger Button ── */
+.trigger-btn-shared {
+  position: absolute;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.06s ease,
+              box-shadow 0.12s ease,
+              background 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg,
+    #8a8a96 0%, #a0a0ac 30%, #8a8a96 70%, #7a7a86 100%);
+  box-shadow:
+    0 -2px 8px rgba(0, 0, 0, 0.2),
+    0 2px 4px rgba(0, 0, 0, 0.2),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.trigger-btn-shared:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.trigger-btn-label-shared {
+  font-family: var(--font-display);
+  font-size: clamp(0.38rem, 0.7vw, 0.5rem);
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: rgba(40, 40, 55, 0.5);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: color 0.1s;
+}
+
+.trigger-btn-shared:hover {
+  background: linear-gradient(180deg,
+    #9494a0 0%, #aaabb6 30%, #9494a0 70%, #8888a0 100%);
+  box-shadow:
+    0 -2px 10px rgba(0, 0, 0, 0.25),
+    0 2px 6px rgba(0, 0, 0, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    0 0 12px rgba(160, 170, 255, 0.06);
+}
+
+.trigger-btn-shared:hover .trigger-btn-label-shared {
+  color: rgba(30, 30, 50, 0.65);
+}
+
+.trigger-btn-shared.active {
+  transform: scaleY(0.85);
+  background: linear-gradient(180deg,
+    #76768a 0%, #8a8a9a 30%, #76768a 70%, #6a6a7a 100%);
+  box-shadow:
+    0 0 3px rgba(0, 0, 0, 0.3),
+    inset 0 2px 6px rgba(0, 0, 0, 0.2),
+    0 0 16px rgba(150, 160, 255, 0.1);
+}
+
+.trigger-btn-shared.active .trigger-btn-label-shared {
+  color: rgba(200, 210, 255, 0.8);
+  text-shadow: 0 0 6px rgba(160, 180, 255, 0.25);
+}
